@@ -176,6 +176,13 @@ Requires **Node.js `>= 20.6`** plus whichever coding agent CLIs you want to conn
 <details>
 <summary>Manual install (per harness)</summary>
 
+**CLI (npm, v0.2.4+)**
+
+```bash
+npm install -g cospan
+cospan doctor
+```
+
 **Antigravity (`agy`)**
 
 ```bash

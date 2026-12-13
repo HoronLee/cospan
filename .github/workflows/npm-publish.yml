@@ -1,0 +1,51 @@
+name: Publish cospan to npm
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency: npm-publish
+
+jobs:
+  package:
+    if: github.repository == 'keli-wen/cospan' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run verify:package -- "$RUNNER_TEMP"
+        env:
+          COSPAN_RELEASE_TAG: ${{ github.event.release.tag_name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cospan-npm
+          path: ${{ runner.temp }}/cospan-*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    # Bootstrap the package manually from the verified v0.2.4 artifact.
+    if: github.event.release.tag_name != 'v0.2.4'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cospan-npm
+      - run: npm publish ./cospan-*.tgz --access public --provenance --ignore-scripts

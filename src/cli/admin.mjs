@@ -20,6 +20,7 @@ import {
   workspaceTrajectoryDir,
   writeConfigTemplate,
 } from '../runtime/targets/config.mjs';
+import { COSPAN_BIN_PATH, IS_NPM_INSTALL } from '../runtime/targets/package-bin.mjs';
 import { die } from '../runtime/jobs/contract.mjs';
 import { repoRoot } from '../runtime/jobs/store.mjs';
 import {
@@ -149,6 +150,11 @@ export async function cmdDoctor(opts) {
   if (contractCheck && !contractCheck.allOk) process.exitCode = 1;
 
   const updateInfo = await checkForUpdate({ offline: Boolean(opts.offline), config });
+  const installation = {
+    version: updateInfo.current_version,
+    source: IS_NPM_INSTALL ? 'npm' : 'checkout/plugin',
+    bin: COSPAN_BIN_PATH,
+  };
   const pings = {};
   if (opts.ping) {
     const active = listActiveTargetIds().filter((id) => discovered[id]?.installed);
@@ -160,6 +166,7 @@ export async function cmdDoctor(opts) {
   }
   if (opts.json) {
     const out = {
+      installation,
       targets: discovered,
       proxy_env: proxyInfo,
       update: updateInfo,
@@ -174,6 +181,9 @@ export async function cmdDoctor(opts) {
   }
 
   process.stdout.write('cospan doctor — Target Harness Inventory\n\n');
+  process.stdout.write(
+    `  cospan   ${installation.version} (${installation.source}) ${installation.bin}\n`
+  );
   for (const [id, info] of Object.entries(discovered)) {
     printDoctorTargetBlock(id, info, contractCheck?.contracts?.[id], pings[id]);
   }
@@ -184,6 +194,9 @@ export async function cmdDoctor(opts) {
         `  cospan automatically exempts ${LOOPBACK_NO_PROXY_HOSTS.join(',')} for spawned targets ` +
         '(disable with COSPAN_LOOPBACK_NO_PROXY=0).\n'
     );
+  }
+  if (IS_NPM_INSTALL && updateInfo.update_available) {
+    process.stdout.write('  Global CLI upgrade: npm install -g cospan@latest\n');
   }
   printStaleOverridesWarning(staleOverrides);
 }
@@ -297,7 +310,7 @@ export function cmdInstall(opts) {
     } else if (r.host === 'codex') {
       const regStatus = formatCodexRegistrationStatus(r.registration);
       process.stdout.write(
-        `Generated Codex host bundle -> ${r.packageRoot} (marketplace: ${r.marketplaceRoot})\n` +
+        `Generated Codex marketplace -> ${r.marketplaceRoot}\n` +
           `  skills: ${r.skills.join(', ')}\n` +
           `  codex plugin registration: ${regStatus}\n`
       );

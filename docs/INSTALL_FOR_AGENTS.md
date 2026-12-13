@@ -21,6 +21,11 @@ Follow the section matching the host harness you are currently running inside (o
 - **DeepSeek Harness (`dsh`)** — you run inside DeepSeek Harness (Desktop or Web), have `plugin_manager` or `dsh plugin`, and invoke `/cospan-*` skills → **Section 2d**
 - **Grok Build (`grok`)** — you run inside xAI Grok Build CLI and manage plugins via `grok plugin` → **Section 2e**
 
+### npm CLI & optional host install (`v0.2.4+`)
+
+- **Standalone CLI:** `npm install -g cospan@latest` (verify with `cospan doctor --check`), or `npx cospan@latest doctor` for a one-off check (temporary `npx` cache cannot back persistent host plugins).
+- **Optional host integration (new npm-managed installs only):** after global install, run **only** the requested host — `cospan install --host agy` (Antigravity) or `cospan install --host codex` (Codex, registers `cospan@cospan-local`). On upgrade, repeat the global install and the same host command, restart the host, and verify via Section 3. Keep existing marketplace installs on their original channel.
+
 ## 2a. Antigravity (`agy`) — Install / Upgrade
 
 **Install** (or point `COSPAN_REPO` to a user-provided local checkout path):
@@ -150,7 +155,7 @@ Restart Grok Build afterwards so the bundled `skills/` and `cospan` MCP server l
 ## 3. Verification & Optional Smoke Test
 
 1. **Zero-token CLI & contract verification (run this automatically):**
-   Locate the installed `cospan` root (`~/.cospan/repo` for `agy`; `installPath` from `~/.claude/plugins/installed_plugins.json` for `claude`; `codex plugin list` path for `codex`) and run:
+   For a global npm installation run `cospan doctor --check`. Otherwise, locate the installed `cospan` root (`~/.cospan/repo` for `agy`; `installPath` from `~/.claude/plugins/installed_plugins.json` for `claude`; `codex plugin list` path for `codex`) and run:
 
    ```bash
    node "<cospan-root>/bin/cospan.mjs" doctor --check

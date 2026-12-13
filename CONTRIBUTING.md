@@ -131,3 +131,16 @@ Follow this deterministic checklist when cutting a `vX.Y.Z` release (see [`docs/
    - Squash-merge the release PR, fast-forward `master`, and push an annotated tag:
      `git tag -a vX.Y.Z -m "cospan vX.Y.Z" && git push origin vX.Y.Z`
    - Publish the GitHub Release via `gh release create vX.Y.Z --title "cospan vX.Y.Z — <headline>" ...`, rewriting relative links (`releases/assets/...` to `https://raw.githubusercontent.com/keli-wen/cospan/vX.Y.Z/releases/assets/cospan-X.Y.Z-overview.png` and repo docs to `blob/vX.Y.Z/...`) so they render on GitHub's Releases page, and ending with `**Full Changelog**: https://github.com/keli-wen/cospan/compare/vPREV...vX.Y.Z`.
+6. **Publish npm from the same release tag** (`v0.2.4+`):
+   - Run `npm run verify:package` before tagging (pass an existing directory after `--` to keep the verified tarball with tag-pinned README image URLs).
+   - Publishing a stable GitHub Release triggers [npm-publish.yml](.github/workflows/npm-publish.yml), which checks the tag/version, runs tests, and uploads `cospan-npm` (drafts and prereleases are skipped).
+   - **First release only (`v0.2.4`)**: automated publish skips this tag. Download and unzip the `cospan-npm` artifact from the release run, confirm the package name is available, and publish manually with an authenticated npm account + 2FA:
+
+     ```bash
+     npm whoami --registry=https://registry.npmjs.org
+     npm view cospan --registry=https://registry.npmjs.org
+     npm publish ./cospan-0.2.4.tgz --access public --registry=https://registry.npmjs.org
+     ```
+
+   - Before the next stable release (and within two days of the first automated publish), configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions (`keli-wen/cospan`, workflow `npm-publish.yml`, no environment, publish permission) so subsequent stable releases publish the verified archive via OIDC.
+   - Verify `npm view cospan@X.Y.Z version dist.integrity` and `npx --yes cospan@X.Y.Z --version`. Check the registry before retrying a failed publish. Published versions cannot be replaced.

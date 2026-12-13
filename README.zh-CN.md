@@ -175,6 +175,13 @@ export default async ({ prompt: taskPrompt }) => {
 <details>
 <summary>手动分端安装命令</summary>
 
+**CLI (npm, v0.2.4+)**
+
+```bash
+npm install -g cospan
+cospan doctor
+```
+
 **Antigravity (`agy`)**
 
 ```bash
