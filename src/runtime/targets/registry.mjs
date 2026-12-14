@@ -179,19 +179,101 @@ export function resolveTargetBinary(id) {
   return resolveTarget(id).binary;
 }
 
+const SHIM_DP0 = String.raw`(?:%~dp0|%dp0%)[\\/]*`;
+const SHIM_NODE = String.raw`@?(?:node(?:\.exe)?|"${SHIM_DP0}node\.exe")`;
+const SHIM_SCRIPT = String.raw`"${SHIM_DP0}([^"%*\n!&|<>^:]+)"`;
+const SHIM_PATHEXT = String.raw`@?set "?pathext=%pathext:;\.js;=;%"?`;
+const SHIM_FIND_DP0 = [':find_dp0', String.raw`set[ \t]+"?dp0=%~dp0"?`, 'exit /b'];
+const SHIM_PROG_EXEC = [
+  String.raw`endlocal[ \t]*&[ \t]*goto[ \t]+#_undefined_#[ \t]+2>[ \t]*nul`,
+  String.raw`\|\|[ \t]*title[ \t]+%comspec%[ \t]*&[ \t]*"%_prog%"[ \t]+${SHIM_SCRIPT}[ \t]+%\*`,
+].join(String.raw`[ \t]*`);
+const SHIM_PROG_SETUP = [
+  '@?setlocal',
+  'call :find_dp0',
+  String.raw`@?if exist "${SHIM_DP0}node\.exe" \(`,
+  String.raw`set "_prog=${SHIM_DP0}node\.exe"`,
+  String.raw`\) else \(`,
+  'set "_prog=node"',
+  SHIM_PATHEXT,
+  String.raw`\)`,
+];
+
+const compileShimLayout = (lines) => new RegExp(`^(?:@?echo off\\n)?${lines.join('\\n')}$`, 'i');
+
+// Known `cmd-shim` layouts (single-line, legacy IF/ELSE, modern & v3.0.3 `:find_dp0`),
+// matched whole-file so custom batch flow (e.g. `CALL setup`, `NODE_PATH`) stays on cmd.exe.
+const CMD_SHIM_LAYOUTS = [
+  compileShimLayout([
+    String.raw`${SHIM_NODE}[ \t]+${SHIM_SCRIPT}[ \t]+%\*` +
+      String.raw`(?:[ \t]*&[ \t]*@?exit[ \t]+/b[ \t]+%errorlevel%)?`,
+  ]),
+  compileShimLayout([
+    String.raw`@?if exist "${SHIM_DP0}node\.exe" \(`,
+    String.raw`${SHIM_NODE}[ \t]+${SHIM_SCRIPT}[ \t]+%\*`,
+    String.raw`\) else \(`,
+    String.raw`(?:@?setlocal\n|${SHIM_PATHEXT}\n)*${SHIM_NODE}[ \t]+"${SHIM_DP0}\1"[ \t]+%\*`,
+    String.raw`\)`,
+  ]),
+  compileShimLayout([
+    'goto start',
+    ...SHIM_FIND_DP0,
+    ':start',
+    ...SHIM_PROG_SETUP,
+    String.raw`${SHIM_PROG_EXEC}(?:\ngoto :eof|\nexit /b %errorlevel%)?`,
+  ]),
+  compileShimLayout([...SHIM_PROG_SETUP, SHIM_PROG_EXEC, 'goto :eof', ...SHIM_FIND_DP0]),
+];
+
+// `allowDirect` admits pinned interpreters (`#!/usr/bin/node`) for Windows shim targets;
+// POSIX keeps those with the OS so `PATH`-resolved node stays authoritative.
+function hasNodeShebang(file, { allowDirect = false } = {}) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const buf = Buffer.alloc(256);
+    const bytes = fs.readSync(fd, buf, 0, buf.length, 0);
+    if (bytes < 2 || buf[0] !== 0x23 || buf[1] !== 0x21) return false;
+    const head = buf.subarray(0, bytes);
+    const newline = head.indexOf(0x0a);
+    // A truncated first line could hide interpreter flags further down.
+    if (newline === -1 && bytes === buf.length) return false;
+    const line = head.subarray(0, newline === -1 ? bytes : newline).toString('utf8');
+    if (line.includes('\0')) return false;
+    const [interpreter, ...args] = line.slice(2).trim().split(/\s+/);
+    if (interpreter === '/usr/bin/env') {
+      const command = args[0] === '-S' ? args.slice(1) : args;
+      // Interpreter flags change Node's behavior, so leave those shims to the launcher.
+      return command.length === 1 && command[0] === 'node';
+    }
+    if (!allowDirect || !interpreter.startsWith('/') || args.length > 0) return false;
+    const base = path.posix.basename(interpreter);
+    return base === 'node' || base === 'node.exe';
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
+// Returns the Node script a plain cmd-shim launches, or null to keep using cmd.exe.
 function unwrapNodeCmdShim(binary) {
   let fd;
   try {
     fd = fs.openSync(binary, 'r');
     const buf = Buffer.alloc(4096);
     const bytes = fs.readSync(fd, buf, 0, buf.length, 0);
-    const text = buf.subarray(0, bytes).toString('utf8');
-    if (!/node|%_prog%/i.test(text)) return null;
-    const match = /%(?:~dp0%?|dp0%)[\\/]*([^"%*\r\n]+?\.(?:mjs|cjs|js))"?\s+%\*/i.exec(text);
-    if (!match) return null;
-    const rel = match[1].replaceAll('\\', '/').replace(/^\/+/, '');
-    const scriptPath = path.resolve(path.dirname(binary), rel);
-    return fs.existsSync(scriptPath) ? scriptPath : null;
+    // Only trust complete shims: a truncated read could hide later commands.
+    if (bytes === buf.length) return null;
+    const lines = buf.subarray(0, bytes).toString('utf8').split(/\r?\n/);
+    const shim = lines.map((line) => line.trim()).filter(Boolean);
+    const layout = CMD_SHIM_LAYOUTS.reduce((hit, re) => hit ?? re.exec(shim.join('\n')), null);
+    if (!layout) return null;
+    const scriptPath = path.resolve(path.dirname(binary), layout[1].replaceAll('\\', '/'));
+    if (!fs.statSync(scriptPath).isFile()) return null;
+    const ext = path.extname(scriptPath);
+    if (/\.(?:mjs|cjs|js)$/i.test(ext)) return scriptPath;
+    return ext === '' && hasNodeShebang(scriptPath, { allowDirect: true }) ? scriptPath : null;
   } catch {
     return null;
   } finally {
@@ -207,35 +289,16 @@ function quoteCmdArg(value) {
   return `"${escaped.replaceAll('%', '"^%"')}"`;
 }
 
-function hasEnvNodeShebang(binary) {
-  if (!isExecutableFile(binary, { allowNodeScript: false })) return false;
-  let fd;
-  try {
-    fd = fs.openSync(binary, 'r');
-    const buf = Buffer.alloc(256);
-    const bytes = fs.readSync(fd, buf, 0, buf.length, 0);
-    if (bytes < 2 || buf[0] !== 0x23 || buf[1] !== 0x21) return false;
-    const prefix = buf.subarray(0, bytes);
-    if (bytes === buf.length && !prefix.includes(0x0a)) return false;
-    const firstLine = prefix.toString('utf8').split(/\r?\n/, 1)[0];
-    return /^#!\s*\/usr\/bin\/env(?:\s+-S)?\s+node\s*$/.test(firstLine);
-  } catch {
-    return false;
-  } finally {
-    if (fd !== undefined) fs.closeSync(fd);
-  }
-}
-
 export function buildSpawnCommand(binary, args, platform = process.platform, env = process.env) {
   if (/\.(mjs|cjs|js)$/i.test(binary)) {
     return { cmd: process.execPath, args: [binary, ...args], windowsVerbatimArguments: false };
   }
   if (/\.(cmd|bat)$/i.test(binary)) {
-    const unwrapped = unwrapNodeCmdShim(binary);
-    if (unwrapped) {
+    const scriptPath = unwrapNodeCmdShim(binary);
+    if (scriptPath) {
       return {
         cmd: process.execPath,
-        args: [unwrapped, ...args],
+        args: [scriptPath, ...args],
         windowsVerbatimArguments: false,
       };
     }
@@ -253,7 +316,8 @@ export function buildSpawnCommand(binary, args, platform = process.platform, env
     binary &&
     path.isAbsolute(binary) &&
     !whichBinary('node', env, platform) &&
-    hasEnvNodeShebang(binary)
+    isExecutableFile(binary, { allowNodeScript: false, platform }) &&
+    hasNodeShebang(binary)
   ) {
     return { cmd: process.execPath, args: [binary, ...args], windowsVerbatimArguments: false };
   }
