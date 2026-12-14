@@ -8,6 +8,8 @@ import { listGlobalRepos } from '../../src/hosts/sidebar/global-index.mjs';
 import { startSidecarServer } from '../../src/hosts/sidebar/sidecar-server.mjs';
 import { loadState, updateState } from '../../src/runtime/jobs/store.mjs';
 import { cancelBoardJob, listWorkspaceBoard } from '../../src/hosts/sidebar/state.mjs';
+import { syncDshClient } from '../../src/hosts/install/dsh-client-sync.mjs';
+import { settle, withBoardDom } from '../helpers/board-dom.mjs';
 import { ROOT_DIR } from '../helpers/paths.mjs';
 import { loadDshClientModule, runCospanInHome, withTempWorkspaces } from '../helpers/sidebar.mjs';
 
@@ -227,6 +229,22 @@ test('DSH ctl lists recorded roots and protects cross-repo actions', async () =>
   });
 });
 
+function sidebarBody(loaded) {
+  let SidebarBody = null;
+  loaded.apply({
+    effect: (fn) => fn(),
+    sidebarRightTabs: { register: () => {} },
+    sidebarRight: {},
+    slots: {
+      inject: (_s, cb) => cb(),
+      register: (meta, comp) => {
+        if (meta.name === 'sidebar.right.pane.tab') SidebarBody = comp;
+      },
+    },
+  });
+  return SidebarBody;
+}
+
 test('DSH client bundle posts to api/cospan/ctl and rejects HTML 200 fallbacks', async () => {
   const clientCode = fs.readFileSync(path.join(ROOT_DIR, 'dsh', 'client.js'), 'utf8');
   assert.doesNotMatch(clientCode, /remote\.commands\.execute/);
@@ -253,18 +271,7 @@ test('DSH client bundle posts to api/cospan/ctl and rejects HTML 200 fallbacks',
       clientCode.replace('CospanBoard.mount(node, adapter)', stubMount),
       { runEffects: true, firstRefCurrent: { textContent: '' } }
     );
-    let SidebarBody = null;
-    loaded.apply({
-      effect: (fn) => fn(),
-      sidebarRightTabs: { register: () => {} },
-      sidebarRight: {},
-      slots: {
-        inject: (_s, cb) => cb(),
-        register: (meta, comp) => {
-          if (meta.name === 'sidebar.right.pane.tab') SidebarBody = comp;
-        },
-      },
-    });
+    const SidebarBody = sidebarBody(loaded);
     SidebarBody({ sessionId: 'sess-1' }).children[0].type({ sessionId: 'sess-1' });
     assert.ok(capturedAdapter);
     await assert.rejects(() => capturedAdapter.fetchBoard({ scope: 'workspace' }), /non-JSON/i);
@@ -439,3 +446,65 @@ for (const host of ['DSH', 'Antigravity']) {
     });
   });
 }
+
+test('synced DSH sidebar inherits host fonts and remembers the scale across mounts', async () => {
+  const { changed, content } = syncDshClient({ write: false });
+  assert.equal(changed, false);
+  await withBoardDom(async ({ container, window }) => {
+    container.style.fontSize = '14px';
+    const cleanups = [];
+    const mount = () => {
+      const loaded = loadDshClientModule(content, {
+        runEffects: true,
+        firstRefCurrent: container,
+        cleanups,
+      });
+      sidebarBody(loaded)({}).children[0].type({});
+      return container.querySelector('.cospan-font-btn');
+    };
+    const scale = () => container.firstChild.style.getPropertyValue('--cospan-scale');
+    const storage = window.localStorage;
+    storage.setItem('cospan-board-font', 'broken');
+    let button = mount();
+    assert.equal(button.textContent, 'Auto');
+    assert.equal(scale(), '1.08');
+    container.style.setProperty('--vscode-font-size', '16px');
+    await settle();
+    assert.equal(scale(), '1.25');
+    // DSH sets its content preference on body, independently of the container's font.
+    const body = window.document.body;
+    body.style.setProperty('--dsh-content-font-size', '14px');
+    await settle();
+    assert.equal(scale(), '1.08');
+    body.style.setProperty('--dsh-content-font-size', '16px');
+    await settle();
+    assert.equal(scale(), '1.25');
+    assert.equal(container.querySelector('.cospan-font-btn'), button);
+    for (const [mode, expected] of [
+      ['100%', '1'],
+      ['112%', '1.12'],
+      ['125%', '1.25'],
+      ['150%', '1.5'],
+      ['Auto', '1.08'],
+    ]) {
+      button.click();
+      assert.equal(button.textContent, mode);
+      assert.equal(storage.getItem('cospan-board-font'), mode.toLowerCase());
+      assert.equal(scale(), expected);
+      if (mode === '112%') {
+        body.style.setProperty('--dsh-content-font-size', '14px');
+        await settle();
+        assert.equal(scale(), '1.12');
+        cleanups.pop()();
+        button = mount();
+        assert.equal(button.textContent, '112%');
+        assert.equal(scale(), '1.12');
+      }
+    }
+    const detached = container.firstChild;
+    cleanups.pop()();
+    body.style.setProperty('--dsh-content-font-size', '16px');
+    await settle();
+    assert.equal(detached.style.getPropertyValue('--cospan-scale'), '1.08');
+  });
+});
