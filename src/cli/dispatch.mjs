@@ -261,7 +261,8 @@ function runForegroundChild(spawnCmd, { cwd, stdinText, driverId, timeout, timeo
   });
 }
 
-async function executeForegroundAsk(driver, binary, inv, workspace, timeout, timeoutMs) {
+async function executeForegroundAsk(driver, binary, inv, options) {
+  const { workspace, timeout, timeoutMs, permissions } = options;
   const spawnCmd = buildSpawnCommand(binary, inv.args);
   const res = await runForegroundChild(spawnCmd, {
     cwd: inv.cwd || workspace,
@@ -280,7 +281,14 @@ async function executeForegroundAsk(driver, binary, inv, workspace, timeout, tim
       signal: res.signal,
     });
   } catch (err) {
-    die(formatCliFailure(err.message, binary));
+    die(
+      formatCliFailure(err.message, binary, {
+        driver,
+        native: err.native,
+        permissions,
+        stderr: res.stderr,
+      })
+    );
   }
   if (res.stdinError || !res.stdinFinished) {
     const detail = res.stdinError
@@ -332,7 +340,8 @@ export async function cmdAsk(opts) {
   });
 
   const t0 = Date.now();
-  const parsed = await executeForegroundAsk(driver, binary, inv, workspace, timeout, timeoutMs);
+  const options = { workspace, timeout, timeoutMs, permissions };
+  const parsed = await executeForegroundAsk(driver, binary, inv, options);
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   maybeEmitUpdateNotice(config);
   process.stderr.write(

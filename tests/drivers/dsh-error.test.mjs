@@ -5,10 +5,64 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { dshDriver } from '../../src/runtime/drivers/dsh.mjs';
+import { formatCliFailure } from '../../src/runtime/jobs/diagnostics.mjs';
 import { COSPAN_BIN as BIN, FAKE_FILES } from '../helpers/paths.mjs';
 import { rmTree } from '../helpers/windows.mjs';
 
 const FAKE_DSH = FAKE_FILES.dsh;
+
+test('dsh Windows ACL hint is limited to restricted DLL initialization failures', () => {
+  const message = 'Shell failed';
+  const format = (overrides) =>
+    formatCliFailure(message, 'custom.exe', {
+      driver: dshDriver,
+      platform: 'win32',
+      permissions: 'restricted',
+      ...overrides,
+    });
+
+  // The driver hook keys off the exit code alone, never `native.target`.
+  for (const exit_code of [3221225794, -1073741502]) {
+    assert.match(format({ native: { exit_code } }), /^Shell failed\n.*Windows ACL.*--unrestricted/);
+    assert.match(format({ native: { target: 'codex', exit_code } }), /Windows ACL/);
+    assert.equal(format({ native: { exit_code }, permissions: 'unrestricted' }), message);
+    assert.equal(format({ native: { exit_code }, platform: 'linux' }), message);
+  }
+  for (const stderr of ['exit 0xC0000142', 'exit 3221225794', 'exit -1073741502']) {
+    assert.match(format({ stderr }), /Windows ACL/);
+    assert.equal(format({ stderr, permissions: 'unrestricted' }), message);
+    assert.equal(format({ stderr, platform: 'linux' }), message);
+    // diagnostics.mjs stays harness-agnostic: no driver hook means no hint.
+    assert.equal(format({ stderr, driver: undefined }), message);
+    assert.equal(format({ stderr, driver: { id: 'codex' } }), message);
+  }
+  const msgWithCode = 'Shell failed with 0xC0000142';
+  assert.match(
+    formatCliFailure(msgWithCode, 'custom.exe', {
+      driver: dshDriver,
+      platform: 'win32',
+      permissions: 'restricted',
+    }),
+    /^Shell failed with 0xC0000142\n.*Windows ACL/
+  );
+  for (const stderr of [
+    'exit -3221225794',
+    'exit id-1073741502',
+    'exit 0xC00001420',
+    'exit 32212257940',
+  ]) {
+    assert.equal(format({ stderr }), message);
+  }
+  assert.equal(format({}), message);
+  assert.equal(formatCliFailure(message, 'custom.exe'), message);
+  assert.equal(formatCliFailure(message, 'custom.exe', {}), message);
+  assert.equal(
+    formatCliFailure(message, 'custom.exe', {
+      driver: { formatFailureHint: () => 'Custom driver hint' },
+    }),
+    'Shell failed\nCustom driver hint'
+  );
+});
 
 function makeTempGitRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cospan-dsh-err-'));

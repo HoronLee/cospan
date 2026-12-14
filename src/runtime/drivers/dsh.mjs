@@ -121,6 +121,26 @@ export const dshDriver = {
     return conversationId && jobId ? `cospan continue --id ${jobId} --wait --stdin` : null;
   },
 
+  formatFailureHint({
+    message = '',
+    native,
+    permissions,
+    stderr = '',
+    platform = process.platform,
+  } = {}) {
+    if (platform !== 'win32' || permissions !== 'restricted') return null;
+    const isDllInitFailed =
+      native?.exit_code === 3221225794 ||
+      native?.exit_code === -1073741502 ||
+      /(?<![\w-])(?:0xc0000142|3221225794|-1073741502)\b/i.test(`${message}\n${stderr}`);
+    if (!isDllInitFailed) return null;
+    return (
+      'Known upstream DSH Windows ACL sandbox limitation: child processes ' +
+      'without an inherited console can fail with 0xC0000142. Check for a newer DSH build ' +
+      'or temporarily use the default --unrestricted mode for trusted tasks.'
+    );
+  },
+
   resolveConfig({ kind = 'send', model, effort, config } = {}) {
     return resolveDshModelAndEffort({ kind, model, effort, config });
   },

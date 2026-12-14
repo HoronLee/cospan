@@ -122,6 +122,7 @@ function evaluateFinalizedStream({
   if (reason === 'target_error') {
     throw Object.assign(new Error(finalized.streamFailure), {
       reason,
+      stderr: nextStderr,
       diagnosticText: `${stdoutTail}\n${nextStderr}`,
       native,
     });

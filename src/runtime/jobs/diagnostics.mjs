@@ -30,7 +30,10 @@ const CLI_ACCESS_ERRORS = [
   /\b(requires? .{0,32}subscription|do not have access to (the |this )?model)\b/i,
 ];
 
-export function formatCliFailure(message, binary) {
+export function formatCliFailure(message, binary, ctx) {
+  const driverHint = ctx?.driver?.formatFailureHint?.({ ...ctx, message });
+  if (driverHint) return `${message}\n${driverHint}`;
+
   const badFlag =
     /\b(unknown|unexpected|unsupported|unrecognized) (cli )?(argument|option|flag)s?\b|no such option/i;
   let hint;
