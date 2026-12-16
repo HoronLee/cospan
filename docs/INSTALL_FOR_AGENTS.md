@@ -155,7 +155,14 @@ Restart Grok Build afterwards so the bundled `skills/` and `cospan` MCP server l
 ## 3. Verification & Optional Smoke Test
 
 1. **Zero-token CLI & contract verification (run this automatically):**
-   For a global npm installation run `cospan doctor --check`. Otherwise, locate the installed `cospan` root (`~/.cospan/repo` for `agy`; `installPath` from `~/.claude/plugins/installed_plugins.json` for `claude`; `codex plugin list` path for `codex`) and run:
+   For a global npm installation, run `cospan doctor --check`. Otherwise, find the active installation's `<cospan-root>` for your host.
+   - **`agy`** uses the checkout you installed from (typically `~/.cospan/repo`).
+   - **`claude`** records `installPath` in `~/.claude/plugins/installed_plugins.json`.
+   - **`codex`** shows the plugin path in `codex plugin list`.
+   - **`dsh`** installs the bundle under the [active profile](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/reference/README.md). Check `dsh plugin --profile desktop list` (or `--profile web`) and follow `<profile>/node_modules/cospan` to the package root. Profiles default to `~/.dsh/profiles/<name>` unless `DSH_HOME` is set.
+   - **`grok`** lists installed plugins with [`grok plugin list --json`](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md). Locate the enabled Cospan plugin directory containing `.grok-plugin/plugin.json` (`GROK_PLUGIN_ROOT` inside its hooks).
+
+   Confirm that the directory contains `bin/cospan.mjs`, then run the check from the target workspace.
 
    ```bash
    node "<cospan-root>/bin/cospan.mjs" doctor --check
@@ -177,6 +184,13 @@ Restart Grok Build afterwards so the bundled `skills/` and `cospan` MCP server l
 - **Layered config**: Effective settings merge built-ins → `~/.cospan/config.json` → `~/.cospan/trajectories/<repo-hash>/config.json` → `<workspace>/.cospan/config.json`. Run `cospan config` to inspect active defaults and override provenance, or `cospan config --init --global` to create a starter override file.
 - **Out-of-tree state**: Job logs, diffs, and trajectories live under `~/.cospan/trajectories/` so the target repository's `git status` stays clean.
 - **Programmable workflows (`cospan-flow`)**: Store multi-step `.mjs` workflows in `<workspace>/.cospan/flows/<name>/flow.mjs` (or `<name>.mjs`) or `~/.cospan/flows/`; invoke via `/cospan-flow` / `/cospan:flow` / `$cospan:flow` (`cospan_flow` MCP or `cospan flow` CLI) and inspect stage profiles with `cospan flow trace`.
+
+### Windows & Proxy Notes
+
+- **Windows shims.** Cospan automatically unwraps simple `.cmd` shims and runs their targets with `node.exe`, including extensionless scripts with a plain Node shebang. Wrappers that change the environment or working directory keep their shell behavior.
+- **Stale jobs.** Cospan checks process creation times to detect PID reuse. If a different process owns the PID, the stale job reports `worker_pid_reused` and cancellation leaves the new process alone.
+- **Windows DSH sandbox.** With `--restricted`, the DSH ACL sandbox can fail with `0xC0000142` when a child process has no inherited console. Check for a newer DSH build. For trusted tasks, retry with the default `--unrestricted` mode.
+- **Proxies.** When a proxy is configured, Cospan adds missing loopback entries (`localhost`, `127.0.0.1`, `::1`) to `NO_PROXY` for child CLIs. Set `COSPAN_LOOPBACK_NO_PROXY=0` to opt out.
 
 ## 5. Report Back
 

@@ -2,7 +2,7 @@
 
 Cospan is designed to be developed and verified cleanly by **both human contributors and coding agents**. This guide defines the concrete engineering rules, offline test setup, and verification matrix required before opening a pull request.
 
-> **For coding agents & reviewers:** Read [`AGENTS.md`](AGENTS.md) and this file before editing code, run a pre-review cleanup pass using [`SIMPLIFY.md`](SIMPLIFY.md), and apply [`REVIEW.md`](REVIEW.md) when reviewing or preparing high-risk changes. Follow the [Verification Matrix](#verification-matrix-for-agents--humans) for every surface you touch, and report actual observed outputs—never fabricated checkmarks—in the pull request body.
+> **For coding agents & reviewers:** Read [`AGENTS.md`](AGENTS.md) and this file before editing code, run a pre-review cleanup pass using [`SIMPLIFY.md`](SIMPLIFY.md), and apply [`REVIEW.md`](REVIEW.md) when reviewing or preparing high-risk changes. Follow the [Verification Matrix](#3-verification-matrix-for-agents--humans) for every surface you touch, and report actual observed outputs—never fabricated checkmarks—in the pull request body.
 
 ---
 
@@ -69,6 +69,12 @@ Use the matching template in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/
 - **Bug Report** (`bug`): unexpected behavior, crashes, cross-platform or worktree bugs. Include `cospan doctor --check --json` output when relevant.
 - **Feature Request / RFC** (`feature`): new capabilities, CLI/MCP ergonomics, or protocol improvements.
 - **New Harness or Model Support** (`feature`, `drivers`): adding a new target coding agent CLI or model/effort mapping.
+
+### Real workflows this repo runs on itself
+
+Cospan dogfoods two end-to-end dev tracks — [`.cospan/flows/dev-backend/flow.mjs`](.cospan/flows/dev-backend/flow.mjs) for core runtime/CLI work and [`.cospan/flows/dev-misc/flow.mjs`](.cospan/flows/dev-misc/flow.mjs) for sidebar UI/docs/mixed work — plus [`.cospan/flows/review/flow.mjs`](.cospan/flows/review/flow.mjs) for standalone read-only review + simplify:
+
+![Cospan's two live dev workflows: dev-backend (Core · Runtime) and dev-misc (UI · Docs · Mixed)](assets/flow-dev-cards.png)
 
 ### Submitting a Pull Request
 
