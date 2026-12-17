@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">Simplified Chinese</a></p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/cospan"><img src="assets/badges/npm-cospan.svg" height="20" alt="npm: cospan"></a> <a href="#cospan-flow"><img src="assets/badges/cospan-flow.svg" height="20" alt="cospan-flow: workflow"></a> <a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a><br>
+  <a href="https://www.npmjs.com/package/cospan"><img src="assets/badges/npm-cospan.svg" height="20" alt="npm: v0.2.5"></a> <a href="#cospan-flow"><img src="assets/badges/cospan-flow.svg" height="20" alt="cospan-flow: workflow"></a> <a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a><br>
   <a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/antigravity-plugin.svg" height="20" alt="Antigravity: plugin"></a> <a href="https://developers.openai.com/codex/"><img src="assets/badges/codex-plugin.svg" height="20" alt="Codex: plugin"></a> <a href="#install"><img src="assets/badges/dsh-plugin.svg" height="20" alt="DeepSeek Harness: plugin"></a><br>
   <a href="https://claude.com/claude-code"><img src="assets/badges/claude-code-plugin.svg" height="20" alt="Claude Code: plugin"></a> <a href="#install"><img src="assets/badges/grok-plugin.svg" height="20" alt="Grok Build: plugin"></a>
 </p>
@@ -13,7 +13,7 @@
 **Unified orchestration across coding agents — call Codex, Claude Code, Antigravity, DeepSeek Harness, and Grok Build from one another.**
 A zero-dependency CLI, native host plugin, and stdio MCP server for background async delegation, programmable cross-harness workflows, and multi-agent automations ([`cospan-flow`](#cospan-flow)).
 
-[![Cospan orchestration adapter connecting Antigravity, Codex, Claude Code, and DeepSeek Harness](assets/design.png)](assets/design.svg)
+[![Cospan orchestration adapter connecting Antigravity, Codex, Claude Code, DeepSeek Harness, and Grok Build](assets/design.png)](assets/design.svg)
 
 <p align="center"><a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="#cospan-flow"><b>cospan-flow</b></a> · <a href="#how-it-works"><b>How It Works</b></a> · <a href="#how-cospan-compares"><b>Compare</b></a> · <a href="#faq"><b>FAQ</b></a></p>
 
@@ -100,7 +100,7 @@ Claude Code and Codex cache plugins by version and require a restart after upgra
 
 ## Why Cospan
 
-Frontier coding models perform best inside the native harnesses they were co-trained with—so the real unit of orchestration is **`Model × Harness`**, and different ecosystems bring distinct strengths: **Gemini 4 Carbon** (`agy`) for architecture and planning, **GPT-6.2-Sol** (`codex`) for deep bug-hunting review, **GPT-6.1-Terra** (`codex`) for live GUI and browser computer use, and **Claude** (`claude`) for frontend craft. Combining them unlocks massive leverage; humans can bridge harnesses manually with handoff prompts today, but orchestration belongs to the agents themselves.
+Frontier coding models perform best inside the native harnesses they were co-trained with—their own tool loops, repo search, sandboxes, and browser/GUI runtimes—making **`Model × Harness`** the real unit of orchestration rather than a raw API endpoint. No single ecosystem wins every job: different pairs excel at long-horizon architecture and planning, adversarial bug-hunting review, live browser computer use, frontend craft, or fast low-cost repo exploration ([Harnesses](#harnesses)). Combining them compounds leverage; humans can bridge terminal tabs manually with handoff prompts, but orchestration belongs to the agents themselves.
 
 Inspired and battle-tested by [`agy-staff`](https://github.com/keli-wen/agy-staff), Cospan turns cross-harness delegation into an **async, progressively disclosed protocol** behind one unified adapter: your host dispatches peer `Model × Harness` units in the background, stays unblocked with a clean context window, and pulls live status or full execution traces only when needed. Reach for `/cospan-<harness>` for ad-hoc dispatches, or codify recurring multi-step loops into reusable, host-agnostic workflows with [`cospan-flow`](#cospan-flow).
 
@@ -131,65 +131,39 @@ Installing on **Antigravity (`agy`)** or **DeepSeek Harness (`dsh`)** adds the u
 
 ### Cross-ecosystem workflows
 
-- <img src="assets/badges/cuj-parallel-review.svg" height="18" alt="Parallel Review"> **Fan out 2× Sol slice reviews from Carbon** _(Antigravity → 2× Codex)_ — Split deep code reviews across modules without blocking local tests; staggered async results merge cleanly on wakeup:
+- <img src="assets/badges/cuj-parallel-review.svg" height="18" alt="Parallel Review"> **Parallel slice review without blocking your host** _(Antigravity → 2× Codex)_ — Fan out independent `codex` (`sol`) harness sessions across modules while `agy` (`carbon`) keeps running local tests; staggered async findings merge cleanly on wakeup:
 
   ```text
   /cospan-codex Fan out 2 sol reviews across webhook/ and retry/ for real bugs.
   ```
 
-  <details>
-  <summary>Preview animated execution trace</summary>
+  <p><img src="assets/cuj-carbon-sol.svg" width="580" alt="Antigravity (carbon) dispatches /cospan-codex in the Composer UI, then stays unblocked running local vitest while Cospan fans out 2 parallel Codex (sol) harness terminals across webhook/ and retry/ and merges both summaries on wakeup"></p>
 
-  <p><img src="assets/cuj-carbon-sol.svg" alt="Gemini 4 Carbon uses 2 GPT-6.2-Sol reviewers to audit webhook/ &amp; retry/ in parallel without blocking"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-second-brain.svg" height="18" alt="Second Brain"> **Multi-turn Carbon second brain for Astra** _(Codex ⇄ Antigravity)_ — Stress-test migration plans against a second model family and follow up in the same session while staying unblocked locally:
+- <img src="assets/badges/cuj-second-brain.svg" height="18" alt="Second Brain"> **Multi-turn architectural second brain** _(Codex ⇄ Antigravity)_ — Spar with a peer `agy` (`carbon`) harness across follow-up turns in the same persistent session (`send` → `continue`) to stress-test a design and verify edge cases without losing context:
 
   ```text
   $cospan:agy Ask carbon to stress-test docs/plan.md, propose a cleaner route, and verify crash recovery.
   ```
 
-  <details>
-  <summary>Preview animated execution trace</summary>
+  <p><img src="assets/cuj-astra-carbon.svg" width="580" alt="Codex (astra) dispatches $cospan:agy in the Composer UI, then spars with Antigravity (carbon) as a persistent Second Brain across Turn 1 (send) and Turn 2 (continue) in the same session (#c92f) while staying unblocked"></p>
 
-  <p><img src="assets/cuj-astra-carbon.svg" alt="GPT-6.3-Astra consults Gemini 4 Carbon across 2 turns to stress-test docs/plan.md &amp; verify crash safety"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-computer-use.svg" height="18" alt="Computer Use"> **Live browser & GUI testing via Terra** _(Claude Code → Codex)_ — Keep code and unit-test orchestration in **Claude Sonnet**, while **GPT-6.1-Terra** drives the live browser to catch layout bugs:
+- <img src="assets/badges/cuj-computer-use.svg" height="18" alt="Computer Use"> **Live browser & GUI testing via a computer-use harness** _(Claude Code → Codex)_ — Keep code edits and unit tests in `claude` (`sonnet`), while `codex` (`terra`) drives a real browser viewport to catch interactive layout bugs:
 
   ```text
   /cospan:codex Have terra open the local app and walk through the checkout coupon flow.
   ```
 
-  <p><img src="assets/cuj-claude-terra-en.gif" width="540" alt="Claude Sonnet uses GPT-6.1-Terra to drive the browser GUI, test SAVE20 at 375px, and catch a mobile CTA bug"></p>
+  <p><img src="assets/cuj-claude-terra-en.gif" width="540" alt="Claude Code (sonnet) delegates live browser GUI testing to Codex (terra) at 375px mobile width to catch a checkout CTA bug"></p>
 
-- <img src="assets/badges/cuj-fast-sidecars.svg" height="18" alt="Fast Sidecars"> **Offload repo scans & race checks to protect Fable quota** _(Claude Code → Antigravity + DeepSeek Harness)_ — Save scarce flagship context and quota by delegating repo surveys and concurrency checks simultaneously:
-
-  ```text
-  Map auth token refresh with hydrogen and verify 401 race conditions with v4.1-flash.
-  ```
-
-  <details>
-  <summary>Preview animated execution trace</summary>
-
-  <p><img src="assets/cuj-fanout-sidecars.svg" alt="Claude Fable offloads auth mapping to Gemini 4 Hydrogen &amp; race checks to DeepSeek V4.1 Flash in parallel"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-full-pipeline.svg" height="18" alt="Full Pipeline"> **End-to-end research & review pipeline from Carbon** _(Antigravity ⇄ Codex + ×N Antigravity)_ — Drive a full plan → gate → bulk experiment → final audit → fix pass loop across **Astra**, **Hydrogen ×N**, and **Sol**:
+- <img src="assets/badges/cuj-automation.svg" height="18" alt="Automation"> **Unattended scheduled multi-harness automation** _(Scheduler → `cospan-flow`)_ — Point any built-in harness automation, `cron`, or CI schedule at a [`cospan-flow`](#cospan-flow) pipeline to audit, auto-fix, and cross-verify overnight across independent ecosystems with zero-token idle gating:
 
   ```text
-  Have astra review my spec, fan out hydrogen across all experiment configs, audit with sol, and send sol's fixes back to hydrogen for one final pass.
+  Set up a nightly 02:00 AM audit with /cospan-flow nightly-audit
   ```
 
-  <details>
-  <summary>Preview animated execution trace</summary>
+  <p><img src="assets/cuj-flow-automation.svg" width="580" alt="Schedule a nightly 02:00 AM audit with /cospan-flow nightly-audit in the Composer UI, then watch the 02:00 AM clock trigger wake up Flow · nightly-audit across Claude (opus), Antigravity (neon), DeepSeek (flash), Grok (build), and Codex (sol)"></p>
 
-  <p><img src="assets/cuj-research-pipeline.svg" alt="Carbon (host) plans with Astra, fans out Hydrogen ×N, audits via Sol, and passes fixes to Hydrogen"></p>
-
-  </details>
+_Need fast, low-cost scouts to protect flagship quota? Fan out repo scans and race checks across `agy` (`hydrogen`), `dsh` (`flash`), or `grok` (`fast`) in one prompt—or codify multi-stage pipelines in [`cospan-flow`](#cospan-flow) below._
 
 <a id="cospan-flow"></a>
 
@@ -206,7 +180,7 @@ Unlike vendor-locked workflows tied to a single coding app or proprietary DSL, `
 
 > `/cospan-flow` _"Run `ship` to fix retry lock bounds (#20)."_
 
-![Animated cospan-flow demo: run .cospan/flows/ship/flow.mjs using orchestrate() and refine() across all 5 harnesses (Claude, Antigravity, DeepSeek, Grok, Codex) with a live stage flow profile on the left and a real-time sidebar flow tree on the right](assets/cuj-cospan-flow.svg)
+![Programmable cross-harness workflow with cospan-flow: define ship.mjs once on the left while Cospan Flow orchestrates parallel specialists across Claude (sonnet), Antigravity (neon), DeepSeek (flash), and Grok (build), runs an automated Codex (sol) refine loop, and ships verified code](assets/cuj-cospan-flow.svg)
 
 Your host agent runs the workflow detached out-of-process (or can author a new flow for you), keeps your context window clean, and profiles stage bottlenecks automatically (with optional PR-ready Mermaid traces via `trace.upsertIn(prBody)`). Cospan dogfoods its own development workflows in [`.cospan/flows/`](.cospan/flows/).
 
@@ -217,10 +191,10 @@ Your host agent runs the workflow detached out-of-process (or can author a new f
 import { agent, synthesize, orchestrate, refine } from 'cospan/flow';
 import specPrompt from './spec.md'; // colocated .md/.txt files import directly as UTF-8 strings
 
-const architect = agent('agy/gemini-4-carbon', { effort: 'high', readonly: true });
-const secAuditor = agent('codex/gpt-6.2-sol', { effort: 'high', readonly: true });
-const techLead = agent('agy/gemini-4-neon', { effort: 'high' });
-const moduleCoder = agent('agy/gemini-4-hydrogen', {
+const architect = agent('agy/carbon', { effort: 'high', readonly: true });
+const secAuditor = agent('codex/sol', { effort: 'high', readonly: true });
+const techLead = agent('agy/neon', { effort: 'high' });
+const moduleCoder = agent('agy/hydrogen', {
   effort: 'high',
   description: 'Implement scoped module edits and unit tests.',
 });

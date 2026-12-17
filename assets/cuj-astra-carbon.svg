@@ -1,478 +1,634 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" role="img" aria-labelledby="title desc">
-  <title id="title">Two turns with Carbon in the same session</title>
-  <desc id="desc">$cospan:agy Ask carbon to stress-test docs/plan.md, propose a cleaner route, and verify crash recovery. Astra updates docs/plan.md from the replies. The follow-up continues agy-9c1e with the same plan and 14 SQL callers in context.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 344" width="600" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-turn architectural second brain: Codex (astra) sparring with Antigravity (carbon)</title>
+  <desc id="desc">On a sunlit warm pebble-stone studio desk, Scene 1 dispatches $cospan:agy from a compact desktop Composer; Scene 2 transitions on the same tactile desk to a matte dark Codex (astra) CLI terminal on the left sparring across Turn 1 (send) and Turn 2 (continue) in persistent session #c92f with a crisp paper-white Antigravity (carbon) Second Brain window on the right.</desc>
   <style>
-    svg { --cycle: 15s; font: 16px ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; }
-    .ui { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif; }
-    .strong { font-weight: 620; }
-    .mid { text-anchor: middle; }
-    .end { text-anchor: end; }
-
-    /* The poster and the end of the loop show the completed job. */
-    .composing { opacity: 0; animation: composing var(--cycle) ease infinite; }
-    @keyframes composing {
-      0%, 5%, 14%, 100% { opacity: 0 }
-      6.3%, 12.7% { opacity: 1 }
+    svg {
+      --cycle: 14s;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif;
+      text-rendering: geometricPrecision;
     }
-    .working { opacity: 0; animation: working var(--cycle) ease infinite; }
-    @keyframes working {
-      0%, 14%, 65%, 100% { opacity: 0 }
-      15.3%, 63.7% { opacity: 1 }
-    }
-    .settled { animation: settled var(--cycle) ease infinite; }
-    @keyframes settled {
-      0%, 3%, 66.3%, 100% { opacity: 1 }
-      5%, 65% { opacity: 0 }
-    }
-    .compose { animation: compose var(--cycle) ease infinite; }
-    @keyframes compose {
-      0%, 1%, 5.3%, 100% { opacity: 1 }
-      1.5%, 4.9% { opacity: 0 }
-    }
-    .prompt1 { animation: prompt1 var(--cycle) ease infinite; }
-    @keyframes prompt1 {
-      0%, 1.5%, 5.65%, 100% { opacity: 1 }
-      1.8%, 5.3% { opacity: 0 }
-    }
-    .prompt2 { animation: prompt2 var(--cycle) ease infinite; }
-    @keyframes prompt2 {
-      0%, 1.5%, 7.98%, 100% { opacity: 1 }
-      1.8%, 7.63% { opacity: 0 }
-    }
-    .prompt3 { animation: prompt3 var(--cycle) ease infinite; }
-    @keyframes prompt3 {
-      0%, 1.5%, 10.32%, 100% { opacity: 1 }
-      1.8%, 9.97% { opacity: 0 }
+    .mono {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
     }
 
-    /* The thread stays put while two requests and replies cross it. */
-    .sendPlan { animation: sendPlan var(--cycle) ease infinite; }
-    @keyframes sendPlan {
-      0%, 3%, 15.3%, 100% { opacity: 1 }
-      5%, 14% { opacity: 0 }
+    .spin-arc {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin-cw 1.05s linear infinite;
     }
-    .firstReply { animation: firstReply var(--cycle) ease infinite; }
-    @keyframes firstReply {
-      0%, 3%, 25.3%, 100% { opacity: 1 }
-      5%, 24% { opacity: 0 }
+    @keyframes spin-cw { to { transform: rotate(360deg); } }
+
+    .bob-1 { animation: bob-up 2.4s ease-in-out infinite; }
+    .bob-2 { animation: bob-up 2.4s ease-in-out -0.5s infinite; }
+    .bob-3 { animation: bob-up 2.4s ease-in-out -1.0s infinite; }
+    .bob-4 { animation: bob-up 2.4s ease-in-out -1.5s infinite; }
+    .bob-5 { animation: bob-up 2.4s ease-in-out -2.0s infinite; }
+    @keyframes bob-up {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-2.5px); }
     }
-    .callers { animation: callers var(--cycle) ease infinite; }
-    @keyframes callers {
-      0%, 3%, 23.3%, 100% { opacity: 1 }
-      5%, 22% { opacity: 0 }
+
+    .caret-blink { animation: caret-pulse 0.75s steps(2, end) infinite; }
+    @keyframes caret-pulse {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.18; }
     }
-    .original { opacity: 0; animation: original var(--cycle) ease infinite; }
-    @keyframes original {
-      0%, 5%, 32%, 100% { opacity: 0 }
-      6.3%, 30.7% { opacity: 1 }
+
+    /* =====================================================================
+       PERSISTENT PEBBLE-STONE DESK: SCENE 1 (0%..31.5%) -> SCENE 2 (34%..96.5%)
+       ===================================================================== */
+    .scene1-stage { animation: s1-stage var(--cycle) linear infinite; }
+    @keyframes s1-stage {
+      0%, 31.4%    { opacity: 1; transform: translateY(0px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      34.2%, 96.2% { opacity: 0; transform: translateY(-8px); }
+      98.8%, 100%  { opacity: 1; transform: translateY(0px); }
     }
-    .removed { animation: removed var(--cycle) ease infinite; }
-    @keyframes removed {
-      0%, 3%, 33.3%, 100% { opacity: 1 }
-      5%, 32% { opacity: 0 }
+
+    .scene2-top-in { animation: s2-top-in var(--cycle) linear infinite; }
+    @keyframes s2-top-in {
+      0%, 32.0%    { opacity: 0; transform: translateY(-6px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      35.0%, 96.0% { opacity: 1; transform: translateY(0px); }
+      98.8%, 100%  { opacity: 0; transform: translateY(-5px); }
     }
-    .wal { animation: wal var(--cycle) ease infinite; }
-    @keyframes wal {
-      0%, 3%, 36.3%, 100% { opacity: 1 }
-      5%, 35% { opacity: 0 }
+
+    .scene2-body-in { animation: s2-body-in var(--cycle) linear infinite; }
+    @keyframes s2-body-in {
+      0%, 32.4%    { opacity: 0; transform: translateY(6px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      35.4%, 96.0% { opacity: 1; transform: translateY(0px); }
+      98.8%, 100%  { opacity: 0; transform: translateY(5px); }
     }
-    .resume { animation: resume var(--cycle) ease infinite; }
-    @keyframes resume {
-      0%, 3%, 42.3%, 100% { opacity: 1 }
-      5%, 41% { opacity: 0 }
+
+    /* =====================================================================
+       SCENE 1: COMPACT COMPOSER TYPING, PIXEL HAND GLIDE AND CLICK
+       ===================================================================== */
+    .s1-curtain { animation: s1-curtain var(--cycle) linear infinite; }
+    @keyframes s1-curtain {
+      0%, 2.5%     { transform: translateX(0px); animation-timing-function: cubic-bezier(0.34, 0.22, 0.62, 0.94); }
+      19.6%, 97.5% { transform: translateX(444px); animation-timing-function: step-end; }
+      98.0%, 100%  { transform: translateX(0px); }
     }
-    .followUp { animation: followUp var(--cycle) ease infinite; }
-    @keyframes followUp {
-      0%, 3%, 47.3%, 100% { opacity: 1 }
-      5%, 46% { opacity: 0 }
+    .s1-caret-move { animation: s1-caret-move var(--cycle) linear infinite; }
+    @keyframes s1-caret-move {
+      0%, 2.5%     { transform: translateX(0px); animation-timing-function: cubic-bezier(0.34, 0.22, 0.62, 0.94); }
+      19.6%, 97.5% { transform: translateX(440px); animation-timing-function: step-end; }
+      98.0%, 100%  { transform: translateX(0px); }
     }
-    .answer { animation: answer var(--cycle) ease infinite; }
-    @keyframes answer {
-      0%, 3%, 57.3%, 100% { opacity: 1 }
-      5%, 56% { opacity: 0 }
+    .s1-caret-vis { animation: s1-caret-vis var(--cycle) linear infinite; }
+    @keyframes s1-caret-vis {
+      0%, 23.4%    { opacity: 1; }
+      24.0%, 97.8% { opacity: 0; }
+      98.8%, 100%  { opacity: 1; }
     }
-    .retain { animation: retain var(--cycle) ease infinite; }
-    @keyframes retain {
-      0%, 3%, 42.3%, 100% { opacity: 1 }
-      5%, 41% { opacity: 0 }
+
+    .s1-pre-click { animation: s1-pre var(--cycle) linear infinite; }
+    @keyframes s1-pre {
+      0%, 23.4%    { opacity: 1; }
+      23.9%, 97.5% { opacity: 0; }
+      98.8%, 100%  { opacity: 1; }
     }
-    .waitFirst { opacity: 0; animation: waitFirst var(--cycle) ease infinite; }
-    @keyframes waitFirst {
-      0%, 14%, 31%, 100% { opacity: 0 }
-      15.3%, 29.7% { opacity: 1 }
+    .s1-post-click { animation: s1-post var(--cycle) linear infinite; }
+    @keyframes s1-post {
+      0%, 24.0%    { opacity: 0; }
+      24.6%, 33.8% { opacity: 1; }
+      35.0%, 100%  { opacity: 0; }
     }
-    .wakeFirst { opacity: 0; animation: wakeFirst var(--cycle) ease infinite; }
-    @keyframes wakeFirst {
-      0%, 31%, 42%, 100% { opacity: 0 }
-      32.3%, 40.7% { opacity: 1 }
+
+    .s1-btn-press {
+      transform-origin: 561px 259px;
+      animation: s1-btn-press var(--cycle) linear infinite;
     }
-    .waitNext { opacity: 0; animation: waitNext var(--cycle) ease infinite; }
-    @keyframes waitNext {
-      0%, 43%, 65%, 100% { opacity: 0 }
-      44.3%, 63.7% { opacity: 1 }
+    @keyframes s1-btn-press {
+      0%, 22.9%   { transform: scale(1); }
+      23.9%       { transform: scale(0.86); }
+      25.1%, 100% { transform: scale(1); }
     }
-    .questionOne { animation: questionOne var(--cycle) linear infinite; }
-    @keyframes questionOne {
-      0%, 3%, 22%, 100% { stroke-dashoffset: 0 }
-      5%, 14% { stroke-dashoffset: 1 }
+
+    .s1-click-ripple {
+      transform-origin: 561px 259px;
+      animation: s1-ripple var(--cycle) linear infinite;
     }
-    .replyOne { animation: replyOne var(--cycle) linear infinite; }
-    @keyframes replyOne {
-      0%, 3%, 32%, 100% { stroke-dashoffset: 0 }
-      5%, 24% { stroke-dashoffset: 1 }
+    @keyframes s1-ripple {
+      0%, 24.0%   { opacity: 0; transform: scale(0.75); }
+      24.4%       { opacity: 0.92; transform: scale(0.95); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      26.8%       { opacity: 0.48; transform: scale(1.65); }
+      29.4%, 100% { opacity: 0; transform: scale(2.05); }
     }
-    .questionTwo { animation: questionTwo var(--cycle) linear infinite; }
-    @keyframes questionTwo {
-      0%, 3%, 54%, 100% { stroke-dashoffset: 0 }
-      5%, 46% { stroke-dashoffset: 1 }
+
+    .s1-hand-glide { animation: s1-hand var(--cycle) linear infinite; }
+    @keyframes s1-hand {
+      0%, 17.5%    { transform: translate(572px, 304px); animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1); }
+      22.9%        { transform: translate(553px, 256px); }
+      23.9%        { transform: translate(553px, 259px); }
+      25.1%, 32.8% { transform: translate(553px, 256px); }
+      35.4%, 100%  { transform: translate(572px, 304px); }
     }
-    .replyTwo { animation: replyTwo var(--cycle) linear infinite; }
-    @keyframes replyTwo {
-      0%, 3%, 64%, 100% { stroke-dashoffset: 0 }
-      5%, 56% { stroke-dashoffset: 1 }
+
+    /* =====================================================================
+       SCENE 2: COMPACT DUAL-WINDOW PING-PONG (SNUG THINKING PILLS!)
+       ===================================================================== */
+    .sb-top-t1 { animation: sbt1 var(--cycle) linear infinite; }
+    @keyframes sbt1 { 0%, 33.4% { opacity: 0; } 34.6%, 58.0% { opacity: 1; } 58.5%, 100% { opacity: 0; } }
+
+    .sb-top-t2 { animation: sbt2 var(--cycle) linear infinite; }
+    @keyframes sbt2 { 0%, 58.1% { opacity: 0; } 58.6%, 82.0% { opacity: 1; } 82.5%, 100% { opacity: 0; } }
+
+    .sb-top-done { animation: sbtd var(--cycle) linear infinite; }
+    @keyframes sbtd { 0%, 82.1% { opacity: 0; } 82.6%, 96.2% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
+
+    .t1-ask { animation: t1-a var(--cycle) linear infinite; }
+    @keyframes t1-a {
+      0%, 35.0%    { opacity: 0; transform: translateY(6px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      37.5%, 96.2% { opacity: 1; transform: translateY(0px); }
+      98.6%, 100%  { opacity: 0; transform: translateY(4px); }
     }
-    .strike { animation: strike var(--cycle) linear infinite; }
-    @keyframes strike {
-      0%, 3%, 35%, 100% { stroke-dashoffset: 0 }
-      5%, 32% { stroke-dashoffset: 1 }
+
+    /* Packet 1 Outbound across desk gutter (x=288..356, y=134) */
+    .pkt-t1-out { animation: p-t1-o var(--cycle) linear infinite; }
+    @keyframes p-t1-o {
+      0%, 37.2%   { opacity: 0; transform: translate(288px, 134px); }
+      37.7%       { opacity: 1; transform: translate(288px, 134px); animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1); }
+      41.4%       { opacity: 1; transform: translate(356px, 134px); }
+      41.9%, 100% { opacity: 0; transform: translate(356px, 134px); }
     }
-    .resumeFlash { opacity: 0; animation: resumeFlash var(--cycle) ease infinite; }
-    @keyframes resumeFlash {
-      0%, 40%, 55%, 100% { opacity: 0 }
-      42%, 50% { opacity: 1 }
+
+    /* Turn 1 Snug Thinking Pill (41.4%..46.6%) -> Full Critique Card (47.0%..96.2%) */
+    .t1-think-pill { animation: t1-tp var(--cycle) linear infinite; }
+    @keyframes t1-tp {
+      0%, 41.2%   { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      42.6%, 46.5% { opacity: 1; transform: translateY(0px); }
+      47.1%, 100% { opacity: 0; transform: translateY(-2px); }
     }
-    .questionOneTip { animation: questionOneTip var(--cycle) ease infinite; }
-    @keyframes questionOneTip {
-      0%, 3%, 22.3%, 100% { opacity: 1 }
-      5%, 21% { opacity: 0 }
+    .t1-insight-card { animation: t1-ic var(--cycle) linear infinite; }
+    @keyframes t1-ic {
+      0%, 46.8%    { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      48.6%, 96.2% { opacity: 1; transform: translateY(0px); }
+      98.6%, 100%  { opacity: 0; }
     }
-    .replyOneTip { animation: replyOneTip var(--cycle) ease infinite; }
-    @keyframes replyOneTip {
-      0%, 3%, 32.3%, 100% { opacity: 1 }
-      5%, 31% { opacity: 0 }
+
+    .pkt-t1-ret { animation: p-t1-r var(--cycle) linear infinite; }
+    @keyframes p-t1-r {
+      0%, 52.8%   { opacity: 0; transform: translate(356px, 134px); }
+      53.3%       { opacity: 1; transform: translate(356px, 134px); animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1); }
+      57.0%       { opacity: 1; transform: translate(288px, 134px); }
+      57.5%, 100% { opacity: 0; transform: translate(288px, 134px); }
     }
-    .questionTwoTip { animation: questionTwoTip var(--cycle) ease infinite; }
-    @keyframes questionTwoTip {
-      0%, 3%, 54.3%, 100% { opacity: 1 }
-      5%, 53% { opacity: 0 }
+
+    .mem-link { animation: m-link var(--cycle) linear infinite; }
+    @keyframes m-link {
+      0%, 57.8%    { opacity: 0; animation-timing-function: ease-out; }
+      60.0%, 96.2% { opacity: 1; }
+      98.6%, 100%  { opacity: 0; }
     }
-    .replyTwoTip { animation: replyTwoTip var(--cycle) ease infinite; }
-    @keyframes replyTwoTip {
-      0%, 3%, 64.3%, 100% { opacity: 1 }
-      5%, 63% { opacity: 0 }
+
+    .t2-ask { animation: t2-a var(--cycle) linear infinite; }
+    @keyframes t2-a {
+      0%, 58.0%    { opacity: 0; transform: translateY(6px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      60.6%, 96.2% { opacity: 1; transform: translateY(0px); }
+      98.6%, 100%  { opacity: 0; transform: translateY(4px); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; }
+
+    /* Packet 2 Outbound across desk gutter (x=288..356, y=252) */
+    .pkt-t2-out { animation: p-t2-o var(--cycle) linear infinite; }
+    @keyframes p-t2-o {
+      0%, 60.8%   { opacity: 0; transform: translate(288px, 252px); }
+      61.3%       { opacity: 1; transform: translate(288px, 252px); animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1); }
+      65.0%       { opacity: 1; transform: translate(356px, 252px); }
+      65.5%, 100% { opacity: 0; transform: translate(356px, 252px); }
     }
+
+    /* Turn 2 Snug Thinking Pill (64.8%..71.6%) -> Full Verified Card (72.0%..96.2%) */
+    .t2-think-pill { animation: t2-tp var(--cycle) linear infinite; }
+    @keyframes t2-tp {
+      0%, 64.6%   { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      66.2%, 71.5% { opacity: 1; transform: translateY(0px); }
+      72.1%, 100% { opacity: 0; transform: translateY(-2px); }
+    }
+    .t2-verified-card { animation: t2-vc var(--cycle) linear infinite; }
+    @keyframes t2-vc {
+      0%, 71.8%    { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      73.6%, 96.2% { opacity: 1; transform: translateY(0px); }
+      98.6%, 100%  { opacity: 0; }
+    }
+
+    .pkt-t2-ret { animation: p-t2-r var(--cycle) linear infinite; }
+    @keyframes p-t2-r {
+      0%, 77.8%   { opacity: 0; transform: translate(356px, 252px); }
+      78.3%       { opacity: 1; transform: translate(356px, 252px); animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1); }
+      82.0%       { opacity: 1; transform: translate(288px, 252px); }
+      82.5%, 100% { opacity: 0; transform: translate(288px, 252px); }
+    }
+
+    .host-prog-fill {
+      transform-origin: 44px 307px;
+      animation: h-pfill var(--cycle) linear infinite;
+    }
+    @keyframes h-pfill {
+      0%, 35.0%    { transform: scaleX(0.18); animation-timing-function: cubic-bezier(0.26, 0.78, 0.36, 1); }
+      82.0%, 96.2% { transform: scaleX(1); }
+      98.6%, 100%  { transform: scaleX(0.18); }
+    }
+    .host-strip-work { animation: h-sw var(--cycle) linear infinite; }
+    @keyframes h-sw { 0%, 34.5% { opacity: 0; } 35.8%, 81.9% { opacity: 1; } 82.4%, 100% { opacity: 0; } }
+    .host-strip-done { animation: h-sd var(--cycle) linear infinite; }
+    @keyframes h-sd { 0%, 82.0% { opacity: 0; } 82.6%, 96.2% { opacity: 1; } 98.6%, 100% { opacity: 0; } }
   </style>
+
   <defs>
-    <g id="ic-cospan" shape-rendering="crispEdges">
-      <g fill="#3B35B5">
-        <rect x="3" y="1" width="14" height="1"/>
-        <rect x="2" y="2" width="16" height="1"/>
-        <rect x="0" y="3" width="20" height="4"/>
-        <rect x="5" y="7" width="10" height="1"/>
-        <rect x="7" y="8" width="6" height="1"/>
-        <rect x="8" y="9" width="4" height="1"/>
-        <rect x="9" y="10" width="2" height="1"/>
-        <rect x="0" y="13" width="2" height="1"/>
-        <rect x="18" y="13" width="2" height="1"/>
-        <rect x="0" y="14" width="4" height="1"/>
-        <rect x="16" y="14" width="4" height="1"/>
-        <rect x="0" y="15" width="5" height="1"/>
-        <rect x="15" y="15" width="5" height="1"/>
-        <rect x="0" y="16" width="6" height="1"/>
-        <rect x="14" y="16" width="6" height="1"/>
-        <rect x="1" y="17" width="5" height="1"/>
-        <rect x="14" y="17" width="5" height="1"/>
-        <rect x="2" y="18" width="5" height="1"/>
-        <rect x="13" y="18" width="5" height="1"/>
-        <rect x="3" y="19" width="4" height="1"/>
-        <rect x="13" y="19" width="4" height="1"/>
-      </g>
-      <g fill="#4C46CC">
-        <rect x="3" y="0" width="14" height="1"/>
-        <rect x="2" y="1" width="1" height="1"/>
-        <rect x="17" y="1" width="1" height="1"/>
-        <rect x="1" y="2" width="1" height="1"/>
-        <rect x="18" y="2" width="1" height="1"/>
-      </g>
-      <g fill="#00C48C">
-        <rect x="0" y="7" width="5" height="1"/>
-        <rect x="0" y="8" width="7" height="1"/>
-        <rect x="0" y="9" width="8" height="1"/>
-        <rect x="0" y="10" width="9" height="1"/>
-        <rect x="0" y="11" width="10" height="1"/>
-        <rect x="0" y="12" width="9" height="1"/>
-        <rect x="2" y="13" width="6" height="1"/>
-        <rect x="4" y="14" width="4" height="1"/>
-        <rect x="5" y="15" width="3" height="1"/>
-        <rect x="6" y="16" width="1" height="2"/>
-      </g>
-      <g fill="#00B4FF">
-        <rect x="15" y="7" width="5" height="1"/>
-        <rect x="13" y="8" width="7" height="1"/>
-        <rect x="12" y="9" width="8" height="1"/>
-        <rect x="11" y="10" width="9" height="1"/>
-        <rect x="10" y="11" width="10" height="1"/>
-        <rect x="11" y="12" width="9" height="1"/>
-        <rect x="12" y="13" width="6" height="1"/>
-        <rect x="12" y="14" width="4" height="1"/>
-        <rect x="12" y="15" width="3" height="1"/>
-        <rect x="13" y="16" width="1" height="2"/>
-      </g>
-      <g fill="#FFE03D">
-        <rect x="9" y="12" width="2" height="1"/>
-        <rect x="8" y="13" width="4" height="3"/>
-        <rect x="7" y="16" width="6" height="4"/>
-      </g>
+    <g id="ic-codex" shape-rendering="crispEdges"><g fill="#B1A7FF"><rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="6" height="1"/><rect x="5" y="3" width="10" height="1"/></g><g fill="#8FA2FF"><rect x="4" y="4" width="12" height="1"/><rect x="2" y="5" width="15" height="1"/><rect x="1" y="6" width="16" height="1"/><rect x="1" y="7" width="16" height="1"/></g><g fill="#6E89FF"><rect x="1" y="8" width="5" height="1"/><rect x="8" y="8" width="9" height="1"/><rect x="1" y="9" width="6" height="1"/><rect x="9" y="9" width="9" height="1"/><rect x="2" y="10" width="6" height="1"/><rect x="10" y="10" width="9" height="1"/><rect x="3" y="11" width="4" height="1"/><rect x="9" y="11" width="10" height="1"/></g><g fill="#5064FF"><rect x="3" y="12" width="3" height="1"/><rect x="8" y="12" width="3" height="1"/><rect x="15" y="12" width="4" height="1"/><rect x="3" y="13" width="16" height="1"/><rect x="3" y="14" width="15" height="1"/><rect x="4" y="15" width="12" height="1"/></g><g fill="#3941FF"><rect x="5" y="16" width="10" height="1"/><rect x="9" y="17" width="6" height="1"/><rect x="10" y="18" width="4" height="1"/></g><g fill="#FFFFFF"><rect x="6" y="8" width="2" height="1"/><rect x="7" y="9" width="2" height="1"/><rect x="8" y="10" width="2" height="1"/><rect x="7" y="11" width="2" height="1"/><rect x="6" y="12" width="2" height="1"/><rect x="11" y="12" width="4" height="1"/></g></g>
+    <g id="ic-agy" shape-rendering="crispEdges"><g fill="#3D85FC"><rect x="9" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="10" y="10" width="2" height="1"/><rect x="11" y="11" width="2" height="1"/><rect x="12" y="12" width="2" height="1"/></g><g fill="#64B6F5"><rect x="6" y="8" width="1" height="1"/><rect x="4" y="10" width="2" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="2" y="12" width="2" height="1"/></g><g fill="#85C64E"><rect x="5" y="4" width="1" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/></g><g fill="#F6912E"><rect x="7" y="2" width="2" height="1"/><rect x="7" y="3" width="2" height="1"/><rect x="7" y="4" width="2" height="1"/><rect x="8" y="5" width="1" height="1"/></g><g fill="#955FA5"><rect x="9" y="6" width="3" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/></g><g fill="#EF5441"><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="9" y="5" width="2" height="1"/></g><g fill="#6C73D8"><rect x="9" y="7" width="2" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/></g><g fill="#D9B031"><rect x="6" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/></g><g fill="#43AEAA"><rect x="6" y="6" width="1" height="1"/><rect x="5" y="7" width="2" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="4" y="9" width="2" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/></g></g>
+    <g id="ic-cospan" shape-rendering="crispEdges"><g fill="#E5C148"><rect x="16" y="0" width="1" height="1"/><rect x="15" y="1" width="3" height="1"/><rect x="16" y="2" width="1" height="1"/></g><g fill="#3B35B5"><rect x="3" y="3" width="14" height="1"/><rect x="2" y="4" width="16" height="1"/><rect x="0" y="5" width="20" height="4"/><rect x="5" y="9" width="10" height="1"/><rect x="7" y="10" width="6" height="1"/><rect x="8" y="11" width="4" height="1"/><rect x="9" y="12" width="2" height="1"/><rect x="0" y="15" width="2" height="1"/><rect x="18" y="15" width="2" height="1"/><rect x="0" y="16" width="4" height="1"/><rect x="16" y="16" width="4" height="1"/><rect x="0" y="17" width="5" height="1"/><rect x="15" y="17" width="5" height="1"/><rect x="0" y="18" width="6" height="1"/><rect x="14" y="18" width="6" height="1"/><rect x="1" y="19" width="5" height="1"/><rect x="14" y="19" width="5" height="1"/><rect x="2" y="20" width="5" height="1"/><rect x="13" y="20" width="5" height="1"/><rect x="3" y="21" width="4" height="1"/><rect x="13" y="21" width="4" height="1"/></g><g fill="#4C46CC"><rect x="3" y="2" width="14" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/></g><g fill="#19B384"><rect x="0" y="9" width="5" height="1"/><rect x="0" y="10" width="7" height="1"/><rect x="0" y="11" width="8" height="1"/><rect x="0" y="12" width="9" height="1"/><rect x="0" y="13" width="10" height="1"/><rect x="0" y="14" width="9" height="1"/><rect x="2" y="15" width="6" height="1"/><rect x="4" y="16" width="4" height="1"/><rect x="5" y="17" width="3" height="1"/><rect x="6" y="18" width="1" height="2"/></g><g fill="#1DA4E8"><rect x="15" y="9" width="5" height="1"/><rect x="13" y="10" width="7" height="1"/><rect x="12" y="11" width="8" height="1"/><rect x="11" y="12" width="9" height="1"/><rect x="10" y="13" width="10" height="1"/><rect x="11" y="14" width="9" height="1"/><rect x="12" y="15" width="6" height="1"/><rect x="12" y="16" width="4" height="1"/><rect x="12" y="17" width="3" height="1"/><rect x="13" y="18" width="1" height="2"/></g><g fill="#F4D348"><rect x="9" y="14" width="2" height="1"/><rect x="8" y="15" width="4" height="3"/><rect x="7" y="18" width="6" height="4"/></g></g>
+    <g id="ic-astra-12" shape-rendering="crispEdges"><g fill="#8B75EB"><rect x="5" y="0" width="2" height="2"/><rect x="5" y="10" width="2" height="2"/><rect x="0" y="5" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/><rect x="4" y="2" width="4" height="1"/><rect x="4" y="9" width="4" height="1"/><rect x="2" y="4" width="1" height="4"/><rect x="9" y="4" width="1" height="4"/></g><g fill="#A78BFA"><rect x="3" y="3" width="6" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/></g><rect x="5" y="5" width="2" height="2" fill="#F6DD63"/></g>
+    <g id="ic-carbon-14" shape-rendering="crispEdges"><rect x="4" y="2" width="6" height="1" fill="#3AB5C6"/><rect x="3" y="3" width="2" height="1" fill="#E0F7FA"/><rect x="5" y="3" width="5" height="1" fill="#3AB5C6"/><rect x="2" y="4" width="3" height="1" fill="#80DEEA"/><rect x="5" y="4" width="5" height="1" fill="#22A8BA"/><rect x="10" y="4" width="2" height="1" fill="#166E7A"/><rect x="1" y="5" width="4" height="2" fill="#57C6D6"/><rect x="5" y="5" width="5" height="2" fill="#229EAE"/><rect x="10" y="5" width="3" height="2" fill="#166E7A"/><rect x="2" y="7" width="3" height="1" fill="#3AB5C6"/><rect x="5" y="7" width="4" height="1" fill="#1F8A98"/><rect x="9" y="7" width="3" height="1" fill="#4279D8"/><rect x="3" y="8" width="3" height="1" fill="#3AB5C6"/><rect x="6" y="8" width="3" height="1" fill="#166E7A"/><rect x="9" y="8" width="2" height="1" fill="#4279D8"/><rect x="4" y="9" width="3" height="1" fill="#229EAE"/><rect x="7" y="9" width="3" height="1" fill="#4279D8"/><rect x="5" y="10" width="4" height="1" fill="#4279D8"/><rect x="6" y="11" width="2" height="1" fill="#4279D8"/></g>
+    <g id="sp-cospan-2x" shape-rendering="crispEdges"><g fill="#E5C148"><rect x="34" y="0" width="2" height="2"/><rect x="32" y="2" width="6" height="2"/><rect x="34" y="4" width="2" height="2"/></g><g fill="#3B35B5"><rect x="6" y="6" width="28" height="2"/><rect x="4" y="8" width="32" height="2"/><rect x="0" y="10" width="40" height="8"/><rect x="10" y="18" width="20" height="2"/><rect x="14" y="20" width="12" height="2"/><rect x="16" y="22" width="8" height="2"/><rect x="18" y="24" width="4" height="2"/><rect x="0" y="30" width="4" height="2"/><rect x="36" y="30" width="4" height="2"/><rect x="0" y="32" width="8" height="2"/><rect x="32" y="32" width="8" height="2"/><rect x="0" y="34" width="10" height="2"/><rect x="30" y="34" width="10" height="2"/><rect x="0" y="36" width="12" height="2"/><rect x="28" y="36" width="12" height="2"/><rect x="2" y="38" width="10" height="2"/><rect x="28" y="38" width="10" height="2"/><rect x="4" y="40" width="10" height="2"/><rect x="26" y="40" width="10" height="2"/><rect x="6" y="42" width="8" height="2"/><rect x="26" y="42" width="8" height="2"/></g><g fill="#4C46CC"><rect x="6" y="4" width="28" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="34" y="6" width="2" height="2"/><rect x="2" y="8" width="2" height="2"/><rect x="36" y="8" width="2" height="2"/></g><g fill="#19B384"><rect x="0" y="18" width="10" height="2"/><rect x="0" y="20" width="14" height="2"/><rect x="0" y="22" width="16" height="2"/><rect x="0" y="24" width="18" height="2"/><rect x="0" y="26" width="20" height="2"/><rect x="0" y="28" width="18" height="2"/><rect x="4" y="30" width="12" height="2"/><rect x="8" y="32" width="8" height="2"/><rect x="10" y="34" width="6" height="2"/><rect x="12" y="36" width="2" height="4"/></g><g fill="#1DA4E8"><rect x="30" y="18" width="10" height="2"/><rect x="26" y="20" width="14" height="2"/><rect x="24" y="22" width="16" height="2"/><rect x="22" y="24" width="18" height="2"/><rect x="20" y="26" width="20" height="2"/><rect x="22" y="28" width="18" height="2"/><rect x="24" y="30" width="12" height="2"/><rect x="24" y="32" width="8" height="2"/><rect x="24" y="34" width="6" height="2"/><rect x="26" y="36" width="2" height="4"/></g><g fill="#F4D348"><rect x="18" y="28" width="4" height="2"/><rect x="16" y="30" width="8" height="6"/><rect x="14" y="36" width="12" height="8"/></g></g>
+    <g id="sp-codex-2x" shape-rendering="crispEdges"><g fill="#8B7BB8"><rect x="36" y="4" width="6" height="2"/><rect x="38" y="2" width="2" height="6"/></g><g fill="#B1A7FF"><rect x="12" y="2" width="8" height="2"/><rect x="10" y="4" width="12" height="2"/><rect x="10" y="6" width="20" height="2"/></g><g fill="#8FA2FF"><rect x="8" y="8" width="24" height="2"/><rect x="4" y="10" width="30" height="2"/><rect x="2" y="12" width="32" height="2"/><rect x="2" y="14" width="32" height="2"/></g><g fill="#6E89FF"><rect x="2" y="16" width="10" height="2"/><rect x="16" y="16" width="18" height="2"/><rect x="2" y="18" width="12" height="2"/><rect x="18" y="18" width="18" height="2"/><rect x="4" y="20" width="12" height="2"/><rect x="20" y="20" width="18" height="2"/><rect x="6" y="22" width="8" height="2"/><rect x="18" y="22" width="20" height="2"/></g><g fill="#5064FF"><rect x="6" y="24" width="6" height="2"/><rect x="16" y="24" width="6" height="2"/><rect x="30" y="24" width="8" height="2"/><rect x="6" y="26" width="32" height="2"/><rect x="6" y="28" width="30" height="2"/><rect x="8" y="30" width="24" height="2"/></g><g fill="#3941FF"><rect x="10" y="32" width="20" height="2"/><rect x="18" y="34" width="12" height="2"/><rect x="20" y="36" width="8" height="2"/></g><g fill="#FFFFFF"><rect x="12" y="16" width="4" height="2"/><rect x="14" y="18" width="4" height="2"/><rect x="16" y="20" width="4" height="2"/><rect x="14" y="22" width="4" height="2"/><rect x="12" y="24" width="4" height="2"/><rect x="22" y="24" width="8" height="2"/></g></g>
+    <g id="sp-agy-2x" shape-rendering="crispEdges"><g fill="#3D85FC"><rect x="18" y="16" width="2" height="2"/><rect x="20" y="18" width="2" height="2"/><rect x="20" y="20" width="4" height="2"/><rect x="22" y="22" width="4" height="2"/><rect x="24" y="24" width="4" height="2"/></g><g fill="#64B6F5"><rect x="12" y="16" width="2" height="2"/><rect x="8" y="20" width="4" height="2"/><rect x="8" y="22" width="2" height="2"/><rect x="4" y="24" width="4" height="2"/></g><g fill="#85C64E"><rect x="10" y="8" width="2" height="2"/><rect x="10" y="10" width="4" height="2"/><rect x="8" y="12" width="4" height="2"/><rect x="8" y="14" width="2" height="2"/><rect x="8" y="16" width="2" height="2"/></g><g fill="#F6912E"><rect x="14" y="4" width="4" height="2"/><rect x="14" y="6" width="4" height="2"/><rect x="14" y="8" width="4" height="2"/><rect x="16" y="10" width="2" height="2"/></g><g fill="#955FA5"><rect x="18" y="12" width="6" height="2"/><rect x="22" y="14" width="2" height="2"/><rect x="22" y="16" width="2" height="2"/></g><g fill="#EF5441"><rect x="18" y="6" width="2" height="2"/><rect x="18" y="8" width="4" height="2"/><rect x="18" y="10" width="4" height="2"/></g><g fill="#6C73D8"><rect x="18" y="14" width="4" height="2"/><rect x="20" y="16" width="2" height="2"/><rect x="22" y="18" width="2" height="2"/><rect x="24" y="20" width="2" height="2"/></g><g fill="#D9B031"><rect x="12" y="6" width="2" height="2"/><rect x="12" y="8" width="2" height="2"/><rect x="14" y="10" width="2" height="2"/></g><g fill="#43AEAA"><rect x="12" y="12" width="2" height="2"/><rect x="10" y="14" width="4" height="2"/><rect x="10" y="16" width="2" height="2"/><rect x="8" y="18" width="4" height="2"/><rect x="6" y="20" width="2" height="2"/><rect x="6" y="22" width="2" height="2"/></g></g>
+    <g id="sp-astra-24" shape-rendering="crispEdges"><g fill="#8B75EB"><rect x="11" y="1" width="2" height="4"/><rect x="11" y="19" width="2" height="4"/><rect x="1" y="11" width="4" height="2"/><rect x="19" y="11" width="4" height="2"/><rect x="9" y="5" width="6" height="2"/><rect x="9" y="17" width="6" height="2"/><rect x="5" y="9" width="2" height="6"/><rect x="17" y="9" width="2" height="6"/></g><g fill="#A78BFA"><rect x="7" y="7" width="10" height="10"/><rect x="4" y="4" width="2" height="2"/><rect x="18" y="4" width="2" height="2"/><rect x="4" y="18" width="2" height="2"/><rect x="18" y="18" width="2" height="2"/></g><rect x="10" y="10" width="4" height="4" fill="#F6DD63"/></g>
+    <g id="sp-carbon-24" shape-rendering="crispEdges"><rect x="7" y="3" width="10" height="2" fill="#3AB5C6"/><rect x="5" y="5" width="2" height="2" fill="#3AB5C6"/><rect x="7" y="5" width="4" height="2" fill="#E0F7FA"/><rect x="11" y="5" width="6" height="2" fill="#3AB5C6"/><rect x="17" y="5" width="2" height="2" fill="#1F8A98"/><rect x="3" y="7" width="2" height="2" fill="#3AB5C6"/><rect x="5" y="7" width="4" height="2" fill="#80DEEA"/><rect x="9" y="7" width="6" height="2" fill="#22A8BA"/><rect x="15" y="7" width="4" height="2" fill="#1F8A98"/><rect x="19" y="7" width="2" height="2" fill="#166E7A"/><rect x="1" y="9" width="6" height="2" fill="#57C6D6"/><rect x="7" y="9" width="10" height="2" fill="#229EAE"/><rect x="17" y="9" width="6" height="2" fill="#166E7A"/><rect x="3" y="11" width="4" height="2" fill="#3AB5C6"/><rect x="7" y="11" width="8" height="2" fill="#1F8A98"/><rect x="15" y="11" width="6" height="2" fill="#4279D8"/><rect x="5" y="13" width="4" height="2" fill="#3AB5C6"/><rect x="9" y="13" width="6" height="2" fill="#166E7A"/><rect x="15" y="13" width="4" height="2" fill="#4279D8"/><rect x="7" y="15" width="4" height="2" fill="#229EAE"/><rect x="11" y="15" width="4" height="2" fill="#166E7A"/><rect x="15" y="15" width="2" height="2" fill="#4279D8"/><rect x="9" y="17" width="4" height="2" fill="#4279D8"/><rect x="11" y="19" width="2" height="2" fill="#4279D8"/></g>
+    <g id="pixel-hand" shape-rendering="crispEdges"><g fill="#191817" fill-opacity="0.16"><rect x="8" y="22" width="22" height="10"/><rect x="10" y="32" width="18" height="6"/></g><g fill="#191817"><rect x="10" y="0" width="4" height="2"/><rect x="8" y="2" width="2" height="12"/><rect x="14" y="2" width="2" height="10"/><rect x="16" y="10" width="4" height="2"/><rect x="20" y="12" width="4" height="2"/><rect x="24" y="14" width="4" height="2"/><rect x="28" y="16" width="2" height="10"/><rect x="26" y="26" width="2" height="4"/><rect x="24" y="30" width="2" height="2"/><rect x="8" y="32" width="16" height="2"/><rect x="6" y="28" width="2" height="4"/><rect x="4" y="24" width="2" height="4"/><rect x="2" y="18" width="2" height="6"/><rect x="4" y="16" width="4" height="2"/><rect x="18" y="12" width="2" height="6"/><rect x="22" y="14" width="2" height="6"/></g><g fill="#FFFFFF"><rect x="10" y="2" width="4" height="30"/><rect x="14" y="12" width="4" height="20"/><rect x="18" y="18" width="4" height="14"/><rect x="20" y="14" width="2" height="4"/><rect x="22" y="20" width="4" height="10"/><rect x="24" y="16" width="4" height="10"/><rect x="8" y="30" width="16" height="2"/><rect x="4" y="18" width="6" height="6"/><rect x="6" y="24" width="4" height="4"/><rect x="8" y="28" width="2" height="4"/></g></g>
+
+    <g id="st-spin-teal">
+      <circle cx="7" cy="7" r="5.0" fill="none" stroke="#286A75" stroke-opacity="0.22" stroke-width="1.5"/>
+      <g class="spin-arc"><path d="M12 7A5 5 0 1 1 7 2" fill="none" stroke="#286A75" stroke-width="1.5" stroke-linecap="round"/></g>
     </g>
-    <g id="ic-codex" shape-rendering="crispEdges">
-      <g fill="#B1A7FF">
-        <rect x="6" y="1" width="4" height="1"/>
-        <rect x="5" y="2" width="6" height="1"/>
-        <rect x="5" y="3" width="10" height="1"/>
-      </g>
-      <g fill="#8FA2FF">
-        <rect x="4" y="4" width="12" height="1"/>
-        <rect x="2" y="5" width="15" height="1"/>
-        <rect x="1" y="6" width="16" height="1"/>
-        <rect x="1" y="7" width="16" height="1"/>
-      </g>
-      <g fill="#6E89FF">
-        <rect x="1" y="8" width="5" height="1"/>
-        <rect x="8" y="8" width="9" height="1"/>
-        <rect x="1" y="9" width="6" height="1"/>
-        <rect x="9" y="9" width="9" height="1"/>
-        <rect x="2" y="10" width="6" height="1"/>
-        <rect x="10" y="10" width="9" height="1"/>
-        <rect x="3" y="11" width="4" height="1"/>
-        <rect x="9" y="11" width="10" height="1"/>
-      </g>
-      <g fill="#5064FF">
-        <rect x="3" y="12" width="3" height="1"/>
-        <rect x="8" y="12" width="3" height="1"/>
-        <rect x="15" y="12" width="4" height="1"/>
-        <rect x="3" y="13" width="16" height="1"/>
-        <rect x="3" y="14" width="15" height="1"/>
-        <rect x="4" y="15" width="12" height="1"/>
-      </g>
-      <g fill="#3941FF">
-        <rect x="5" y="16" width="10" height="1"/>
-        <rect x="9" y="17" width="6" height="1"/>
-        <rect x="10" y="18" width="4" height="1"/>
-      </g>
-      <g fill="#FFFFFF">
-        <rect x="6" y="8" width="2" height="1"/>
-        <rect x="7" y="9" width="2" height="1"/>
-        <rect x="8" y="10" width="2" height="1"/>
-        <rect x="7" y="11" width="2" height="1"/>
-        <rect x="6" y="12" width="2" height="1"/>
-        <rect x="11" y="12" width="4" height="1"/>
-      </g>
+
+    <g id="pkt-indigo">
+      <rect x="-5.5" y="-5.5" width="11" height="11" rx="2.5" fill="#5C5096" stroke="#181917" stroke-opacity="0.28" stroke-width="1"/>
+      <rect x="-2" y="-2" width="4" height="4" rx="0.8" fill="#FFFFFF"/>
     </g>
-    <g id="ic-agy" shape-rendering="crispEdges">
-      <g fill="#3D85FC">
-        <rect x="9" y="8" width="1" height="1"/>
-        <rect x="10" y="9" width="1" height="1"/>
-        <rect x="10" y="10" width="2" height="1"/>
-        <rect x="11" y="11" width="2" height="1"/>
-        <rect x="12" y="12" width="2" height="1"/>
-      </g>
-      <g fill="#64B6F5">
-        <rect x="6" y="8" width="1" height="1"/>
-        <rect x="4" y="10" width="2" height="1"/>
-        <rect x="4" y="11" width="1" height="1"/>
-        <rect x="2" y="12" width="2" height="1"/>
-      </g>
-      <g fill="#85C64E">
-        <rect x="5" y="4" width="1" height="1"/>
-        <rect x="5" y="5" width="2" height="1"/>
-        <rect x="4" y="6" width="2" height="1"/>
-        <rect x="4" y="7" width="1" height="1"/>
-        <rect x="4" y="8" width="1" height="1"/>
-      </g>
-      <g fill="#F6912E">
-        <rect x="7" y="2" width="2" height="1"/>
-        <rect x="7" y="3" width="2" height="1"/>
-        <rect x="7" y="4" width="2" height="1"/>
-        <rect x="8" y="5" width="1" height="1"/>
-      </g>
-      <g fill="#955FA5">
-        <rect x="9" y="6" width="3" height="1"/>
-        <rect x="11" y="7" width="1" height="1"/>
-        <rect x="11" y="8" width="1" height="1"/>
-      </g>
-      <g fill="#EF5441">
-        <rect x="9" y="3" width="1" height="1"/>
-        <rect x="9" y="4" width="2" height="1"/>
-        <rect x="9" y="5" width="2" height="1"/>
-      </g>
-      <g fill="#6C73D8">
-        <rect x="9" y="7" width="2" height="1"/>
-        <rect x="10" y="8" width="1" height="1"/>
-        <rect x="11" y="9" width="1" height="1"/>
-        <rect x="12" y="10" width="1" height="1"/>
-      </g>
-      <g fill="#D9B031">
-        <rect x="6" y="3" width="1" height="1"/>
-        <rect x="6" y="4" width="1" height="1"/>
-        <rect x="7" y="5" width="1" height="1"/>
-      </g>
-      <g fill="#43AEAA">
-        <rect x="6" y="6" width="1" height="1"/>
-        <rect x="5" y="7" width="2" height="1"/>
-        <rect x="5" y="8" width="1" height="1"/>
-        <rect x="4" y="9" width="2" height="1"/>
-        <rect x="3" y="10" width="1" height="1"/>
-        <rect x="3" y="11" width="1" height="1"/>
-      </g>
+    <g id="pkt-teal">
+      <rect x="-5.5" y="-5.5" width="11" height="11" rx="2.5" fill="#286A75" stroke="#181917" stroke-opacity="0.28" stroke-width="1"/>
+      <rect x="-2" y="-2" width="4" height="4" rx="0.8" fill="#FFFFFF"/>
     </g>
-    <g id="tick" stroke="currentColor" fill="none" stroke-width="1.7">
-      <circle r="7.5"/>
-      <path d="M-3.5 0l2.4 2.4 4.8-5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="pkt-sage">
+      <rect x="-5.5" y="-5.5" width="11" height="11" rx="2.5" fill="#2E9E7B" stroke="#181917" stroke-opacity="0.28" stroke-width="1"/>
+      <rect x="-2" y="-2" width="4" height="4" rx="0.8" fill="#FFFFFF"/>
     </g>
-    <radialGradient id="glow-indigo" cx="18%" cy="14%" r="52%">
-      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow-sky" cx="84%" cy="86%" r="52%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-      <circle cx="9" cy="9" r="1.0" fill="#94A3B8" fill-opacity="0.12"/>
+
+    <pattern id="paper-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.08" fill="#E2DDD1"/>
     </pattern>
-    <linearGradient id="win-bar-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1C1E24"/>
-      <stop offset="100%" stop-color="#181A1F"/>
-    </linearGradient>
+
+    <radialGradient id="pebble-glow" cx="50%" cy="15%" r="68%">
+      <stop offset="0%" stop-color="#FAF9F5" stop-opacity="0.54"/>
+      <stop offset="100%" stop-color="#FAF9F5" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Tactile natural desk shadows (zero <filter> tags!) -->
+    <g id="composer-shadow">
+      <rect x="19" y="29" width="606" height="306" rx="19" fill="#221E18" fill-opacity="0.042"/>
+      <rect x="21.5" y="24.5" width="601" height="305" rx="17" fill="#221E18" fill-opacity="0.075"/>
+      <rect x="23" y="21.5" width="598" height="304" rx="15.5" fill="#221E18" fill-opacity="0.115"/>
+    </g>
+    <g id="top-pill-shadow">
+      <rect x="69" y="15" width="506" height="36" rx="19" fill="#221E18" fill-opacity="0.055"/>
+      <rect x="71" y="13" width="502" height="35" rx="18" fill="#221E18" fill-opacity="0.105"/>
+    </g>
+    <g id="left-term-shadow">
+      <rect x="15" y="63" width="278" height="276" rx="18" fill="#161410" fill-opacity="0.09"/>
+      <rect x="17.5" y="59" width="273" height="275" rx="16" fill="#161410" fill-opacity="0.16"/>
+      <rect x="19" y="56.5" width="270" height="274" rx="14.8" fill="#161410" fill-opacity="0.25"/>
+    </g>
+    <g id="right-ide-shadow">
+      <rect x="351" y="63" width="278" height="276" rx="18" fill="#221E18" fill-opacity="0.048"/>
+      <rect x="353.5" y="59" width="273" height="275" rx="16" fill="#221E18" fill-opacity="0.085"/>
+      <rect x="355" y="56.5" width="270" height="274" rx="14.8" fill="#221E18" fill-opacity="0.13"/>
+    </g>
+
+    <clipPath id="stage-clip">
+      <rect x="1" y="1" width="642" height="342" rx="16"/>
+    </clipPath>
+    <clipPath id="composer-clip">
+      <rect x="24" y="19" width="596" height="304" rx="15"/>
+    </clipPath>
+    <clipPath id="prompt-line-clip">
+      <rect x="66" y="172" width="510" height="30"/>
+    </clipPath>
+    <clipPath id="left-term-clip">
+      <rect x="20" y="55" width="268" height="274" rx="14"/>
+    </clipPath>
+    <clipPath id="right-ide-clip">
+      <rect x="356" y="55" width="268" height="274" rx="14"/>
+    </clipPath>
+    <clipPath id="mid-hub-clip">
+      <rect x="296" y="172" width="52" height="42" rx="10"/>
+    </clipPath>
   </defs>
 
-  <!-- Host window -->
-  <rect x="1" y="1" width="918" height="438" rx="15" fill="#0D0E12"/>
-  <rect x="1" y="1" width="918" height="438" rx="15" fill="url(#glow-indigo)"/>
-  <rect x="1" y="1" width="918" height="438" rx="15" fill="url(#glow-sky)"/>
-  <rect x="2" y="2" width="916" height="436" rx="14" fill="url(#studio-dots)"/>
-  <rect x="1" y="1" width="918" height="438" rx="15" fill="none" stroke="#262830"/>
-  <rect x="14" y="14" width="892" height="412" rx="13" fill="#16171B" stroke="#36373D"/>
-  <path d="M15 57V27q0-12 12-12h866q12 0 12 12v30Z" fill="url(#win-bar-bg)"/>
-  <path d="M15 57H905M15 382H905M327 57V382" stroke="#2F3036" fill="none" stroke-width="1"/>
-  <circle cx="32" cy="36" r="4.1" fill="#FF5F57"/>
-  <circle cx="47" cy="36" r="4.1" fill="#FEBC2E"/>
-  <circle cx="62" cy="36" r="4.1" fill="#28C840"/>
-  <rect x="80" y="21" width="245" height="29" rx="7" fill="#121317" stroke="#313239"/>
-  <use href="#ic-codex" transform="translate(87 24) scale(1.1)"/>
-  <text x="117" y="41" fill="#B8B3AA" font-size="15"><tspan fill="#ECE8DF" font-weight="600">codex</tspan> · gpt-6.3-astra</text>
-  <text x="349" y="41" fill="#B8B3AA" font-size="15">~/sync-engine (feat/wal)</text>
-  <g class="composing">
-    <text x="883" y="41" fill="#B8B3AA" font-size="15" class="end">Ready</text>
-  </g>
-  <g class="working">
-    <circle cx="799" cy="36" r="4" fill="#F6C453"/>
-    <text x="883" y="41" fill="#F6C453" font-size="15" class="end strong">Running</text>
-  </g>
-  <g class="settled">
+  <g clip-path="url(#stage-clip)">
+    <!-- ===================================================================
+         PERSISTENT SUNLIT PEBBLE-ALABASTER DESK (#DDD9CE — COMPACT 644x344)
+         =================================================================== -->
+    <rect x="1" y="1" width="642" height="342" fill="#DDD9CE"/>
+    <rect x="1" y="1" width="642" height="342" fill="url(#pebble-glow)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.40" stroke-width="2.2">
+      <path d="M -40 58 C 142 12, 382 114, 690 36"/>
+      <path d="M -35 174 C 152 118, 390 226, 685 142"/>
+      <path d="M -30 296 C 176 238, 432 340, 680 264"/>
+      <path d="M 18 -20 C -12 115, 74 225, 22 365"/>
+      <path d="M 626 -20 C 584 118, 668 228, 614 365"/>
+    </g>
 
-    <use href="#tick" x="828" y="36" color="#74D8A1"/>
-    <text x="883" y="41" fill="#ECE8DF" font-size="15" class="end strong">Done</text>
-  </g>
+    <!-- ===================================================================
+         SCENE 1: COMPACT CODEX (ASTRA) COMPOSER (ZERO BOTTOM FILLER CARDS!)
+         =================================================================== -->
+    <g class="scene1-stage">
+      <use href="#composer-shadow"/>
+      <rect x="24" y="19" width="596" height="304" rx="15" fill="#FCFBF8"/>
 
-  <!-- README prompt -->
-  <rect x="30" y="72" width="278" height="108" rx="9" fill="#111216" stroke="#3A3B44"/>
-  <text x="44" y="99" fill="#A5B4FC" class="strong">$cospan:agy</text>
-  <g class="compose">
-    <text x="44" y="121" fill="#ECE8DF" class="ui"><tspan class="prompt1">Ask</tspan> <tspan class="prompt1" style="animation-delay: 88ms">carbon</tspan> <tspan class="prompt1" style="animation-delay: 175ms">to</tspan> <tspan class="prompt1" style="animation-delay: 263ms">stress-test</tspan></text>
-    <text x="44" y="142" fill="#ECE8DF" class="ui"><tspan class="prompt2">docs/plan.md,</tspan> <tspan class="prompt2" style="animation-delay: 88ms">propose</tspan> <tspan class="prompt2" style="animation-delay: 175ms">a</tspan> <tspan class="prompt2" style="animation-delay: 263ms">cleaner</tspan></text>
-    <text x="44" y="163" fill="#ECE8DF" class="ui"><tspan class="prompt3">route,</tspan> <tspan class="prompt3" style="animation-delay: 70ms">and</tspan> <tspan class="prompt3" style="animation-delay: 140ms">verify</tspan> <tspan class="prompt3" style="animation-delay: 210ms">crash</tspan> <tspan class="prompt3" style="animation-delay: 280ms">recovery.</tspan></text>
-  </g>
+      <g clip-path="url(#composer-clip)">
+        <rect x="24" y="55" width="596" height="268" fill="url(#paper-dots)"/>
 
+        <!-- Warm Desktop Titlebar (#F5F2EB, y=19..55) -->
+        <rect x="24" y="19" width="596" height="36" fill="#F5F2EB"/>
+        <line x1="24" y1="55" x2="620" y2="55" stroke="#1C1B19" stroke-opacity="0.075" stroke-width="1"/>
 
+        <circle cx="43" cy="37" r="3.7" fill="#EB6A5E"/>
+        <circle cx="56" cy="37" r="3.7" fill="#F4BE4F"/>
+        <circle cx="69" cy="37" r="3.7" fill="#61C454"/>
 
-  <!-- The host edits its own plan after each reply. -->
-  <text x="36" y="211" fill="#ECE8DF" class="strong">docs/plan.md</text>
-  <text x="301" y="211" fill="#ECE8DF" font-size="15" class="settled end"><tspan fill="#74D8A1" font-weight="600">+2</tspan> <tspan fill="#FF8983" font-weight="600">−1</tspan></text>
-  <path d="M32 223H305M32 335H305" stroke="#36373E" fill="none" stroke-width="1"/>
-  <text x="55" y="250" fill="#ECE8DF" font-size="15" class="original">write to both stores</text>
-  <g class="removed">
-    <rect x="26" y="229" width="280" height="30" rx="4" fill="#372226"/>
-    <text x="36" y="250" fill="#FF8983" font-size="15">− write to both stores</text>
-    <path d="M54 245H235" stroke="#FF8983" fill="none" stroke-width="2" class="strike" pathLength="1" stroke-dasharray="1"/>
-  </g>
-  <g class="wal">
-    <rect x="26" y="263" width="280" height="30" rx="4" fill="#182F27"/>
-    <text x="36" y="284" fill="#74D8A1" font-size="15">+ append-only shadow WAL</text>
-  </g>
-  <g class="settled">
-    <rect x="26" y="297" width="280" height="30" rx="4" fill="#182F27"/>
-    <text x="36" y="318" fill="#74D8A1" font-size="15">+ resume from last checkpoint</text>
-  </g>
-  <g class="callers">
-    <use href="#tick" x="44" y="357" color="#74D8A1"/>
-    <text x="62" y="362" fill="#B8B3AA" font-size="15">14 SQL callers checked</text>
-  </g>
+        <rect x="84" y="26" width="134" height="22" rx="7.5" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.09" stroke-width="1"/>
+        <g transform="translate(93, 27)"><use href="#ic-codex"/></g>
+        <text x="116" y="40.7" font-size="10.6" font-weight="650" fill="#1C1B19">Codex · <tspan class="mono" font-size="10.0" fill="#5C5096">astra</tspan></text>
 
-  <!-- One session, two distinct jobs. -->
-  <use href="#ic-codex" transform="translate(352 77) scale(1.2)"/>
-  <text x="386" y="95" fill="#ECE8DF" font-size="17" class="ui strong">Astra</text>
-  <text x="848" y="95" fill="#ECE8DF" font-size="17" class="end ui strong">Carbon</text>
-  <use href="#ic-agy" transform="translate(858 76) scale(1.625)"/>
-  <path d="M381 109V352M851 109V352" stroke="#353942" fill="none" stroke-width="1.5"/>
-  <path d="M616 105V115M616 142V164M616 190V210M616 266V276M616 299V322M616 348V357" stroke="#535866" fill="none" stroke-width="1.3" stroke-dasharray="3 5"/>
-  <rect x="547" y="73" width="138" height="31" rx="8" fill="#262941" stroke="#525A83"/>
-  <text x="616" y="94" fill="#A5B4FC" class="mid strong">agy-9c1e</text>
-  <rect x="544" y="70" width="144" height="37" rx="10" fill="none" stroke="#74D8A1" class="resumeFlash" stroke-width="2"/>
-  <g class="sendPlan">
-    <text x="390" y="135" fill="#ECE8DF" class="ui"><tspan fill="#A5B4FC" font-weight="600">send</tspan>&#160;&#160; Can we simplify dual writes?</text>
-    <circle cx="381" cy="146" r="4.5" fill="#A5B4FC"/>
-    <path d="M381 146H851" stroke="#A5B4FC" fill="none" stroke-width="2" class="questionOne" pathLength="1" stroke-dasharray="1"/>
-    <g class="questionOneTip">
-      <path d="M845 141l6 5-6 5" stroke="#A5B4FC" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="s1-pre-click">
+          <text x="602" y="40.6" text-anchor="end" class="mono" font-size="10.1" fill="#7A756C">cospan · agy 2nd brain ready</text>
+        </g>
+        <g class="s1-post-click">
+          <rect x="390" y="26.5" width="216" height="21" rx="10.5" fill="#2E9E7B" fill-opacity="0.11" stroke="#2E9E7B" stroke-opacity="0.28" stroke-width="1"/>
+          <circle cx="403" cy="37" r="3.0" fill="#2E9E7B"/>
+          <text x="596" y="40.6" text-anchor="end" class="mono" font-size="10.0" font-weight="600" fill="#2B8A62">session #c92f · persistent</text>
+        </g>
+
+        <!-- Row 1: Perched Bobbing Pixel Sprites (y=63..107) -->
+        <g class="bob-1"><g transform="translate(56, 69)"><use href="#sp-codex-2x"/></g></g>
+        <g class="bob-2"><g transform="translate(104, 75)"><use href="#sp-astra-24"/></g></g>
+        <g class="bob-3"><g transform="translate(144, 63)"><use href="#sp-cospan-2x"/></g></g>
+        <g class="bob-4"><g transform="translate(200, 75)"><use href="#sp-agy-2x"/></g></g>
+        <g class="bob-5"><g transform="translate(240, 75)"><use href="#sp-carbon-24"/></g></g>
+
+        <!-- Row 2: Two Selector Dropdown Pills (y=115..146) -->
+        <rect x="50" y="117" width="266" height="31" rx="9" fill="#201C16" fill-opacity="0.035"/>
+        <rect x="50" y="115" width="266" height="31" rx="9" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.09" stroke-width="1"/>
+        <path d="M63 127 a1.5 1.5 0 0 1 1.5-1.5 h3.8 l1.5 1.7 h5.7 a1.5 1.5 0 0 1 1.5 1.5 v6.3 a1.5 1.5 0 0 1-1.5 1.5 h-11 a1.5 1.5 0 0 1-1.5-1.5 z" fill="#D5CFC3" stroke="#8C867B" stroke-width="0.9"/>
+        <text x="84" y="134.5" class="mono" font-size="11.1" fill="#2C2A27">acme/payments · plan.md</text>
+        <path d="m298 129 3.2 3.2 3.2-3.2" fill="none" stroke="#8E887E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <rect x="328" y="117" width="266" height="31" rx="9" fill="#201C16" fill-opacity="0.035"/>
+        <rect x="328" y="115" width="266" height="31" rx="9" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.09" stroke-width="1"/>
+        <path d="M342 130.5 a4.8 4.8 0 1 1 1.5 3.5 m-1.5-5.5 v2.3 h2.3" fill="none" stroke="#286A75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="359" y="134.5" font-size="11.3" font-weight="550" fill="#2C2A27">Second Brain · same session</text>
+        <path d="m576 129 3.2 3.2 3.2-3.2" fill="none" stroke="#8E887E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Row 3: Snug Main Prompt Input Card (y=157..291, 22px bottom margin inside 323) -->
+        <rect x="49" y="161" width="546" height="131" rx="14" fill="#201C16" fill-opacity="0.035"/>
+        <rect x="50" y="159" width="544" height="130" rx="13" fill="#201C16" fill-opacity="0.045"/>
+        <rect x="50" y="157" width="544" height="130" rx="13" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+        <g class="s1-post-click">
+          <rect x="50" y="157" width="544" height="130" rx="13" fill="none" stroke="#2E9E7B" stroke-opacity="0.48" stroke-width="1.5"/>
+        </g>
+
+        <g clip-path="url(#prompt-line-clip)">
+          <text x="68" y="191.5" font-size="13.4" fill="#1C1B19"><tspan class="mono" font-size="12.9" font-weight="700" fill="#286A75">$cospan:agy</tspan> Ask carbon to stress-test plan.md &amp; crash recovery</text>
+          <rect class="s1-curtain" x="67" y="173" width="495" height="28" fill="#FFFFFF"/>
+          <g class="s1-caret-move">
+            <g class="s1-caret-vis">
+              <rect class="caret-blink" x="68" y="178" width="2" height="16.5" rx="0.8" fill="#D4714E"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="s1-post-click">
+          <text x="68" y="214.5" class="mono" font-size="10.2" fill="#2B8A62">✓ Session #c92f opened → follow-up turns reuse memory via continue</text>
+        </g>
+
+        <rect x="68" y="246" width="222" height="26" rx="7" fill="#F5F2EB" stroke="#1C1B19" stroke-opacity="0.078" stroke-width="1"/>
+        <text x="79" y="262.8" class="mono" font-size="10.4" font-weight="500" fill="#57534C">agy/carbon · high (2nd brain)</text>
+        <path d="m274 257.6 2.8 2.8 2.8-2.8" fill="none" stroke="#7A756C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <circle class="s1-click-ripple" cx="561" cy="259" r="15" fill="none" stroke="#2E9E7B" stroke-width="1.8"/>
+        <g class="s1-btn-press">
+          <g class="s1-pre-click">
+            <rect x="546" y="244" width="30" height="30" rx="8" fill="#D4714E"/>
+            <path d="M561 264.5 v-11 m-4.5 4.5 4.5-4.5 4.5 4.5" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="s1-post-click">
+            <rect x="546" y="244" width="30" height="30" rx="8" fill="#2E9E7B"/>
+            <path d="m555.5 259.4 3.6 3.6 6.8-7.0" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+
+        <g class="s1-hand-glide">
+          <use href="#pixel-hand"/>
+        </g>
+      </g>
+
+      <rect x="24.5" y="19.5" width="595" height="303" rx="14.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1"/>
+      <rect x="24" y="19" width="596" height="304" rx="15" fill="none" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+    </g>
+
+    <!-- ===================================================================
+         SCENE 2: TIGHT, ZERO-HOLLOW-PADDING DUAL DESKTOP WINDOWS (y=55..329)
+         =================================================================== -->
+
+    <!-- TOP TACTILE SESSION PILL (x=72..572, y=10..45) -->
+    <g class="scene2-top-in">
+      <use href="#top-pill-shadow"/>
+      <rect x="72" y="10" width="500" height="35" rx="17.5" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.10" stroke-width="1"/>
+      <g class="sb-top-t2">
+        <rect x="72" y="10" width="500" height="35" rx="17.5" fill="#FFFFFF" stroke="#286A75" stroke-opacity="0.38" stroke-width="1.2"/>
+      </g>
+      <g class="sb-top-done">
+        <rect x="72" y="10" width="500" height="35" rx="17.5" fill="#FFFFFF" stroke="#2E9E7B" stroke-opacity="0.42" stroke-width="1.2"/>
+      </g>
+
+      <g transform="translate(88, 15.5)"><use href="#ic-cospan"/></g>
+      <text x="115" y="31.5" class="mono" font-size="10.9" font-weight="700" fill="#1C1B19">Session #c92f</text>
+      <circle cx="212" cy="27.5" r="1.5" fill="#9E988E"/>
+
+      <g class="sb-top-t1">
+        <text x="223" y="31.4" font-size="11.0" font-weight="550" fill="#57534C">Turn 1 · <tspan class="mono" font-weight="650" fill="#5C5096">send</tspan> to Second Brain</text>
+        <rect x="466" y="17.5" width="92" height="20" rx="10" fill="#F5F2EB" stroke="#1C1B19" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="512" y="31.0" text-anchor="middle" class="mono" font-size="9.2" font-weight="600" fill="#57534C">persistent</text>
+      </g>
+
+      <g class="sb-top-t2">
+        <text x="223" y="31.4" font-size="11.0" font-weight="650" fill="#1C1B19">↻ Turn 2 · <tspan class="mono" fill="#286A75">continue</tspan> (memory kept)</text>
+        <rect x="458" y="17.5" width="100" height="20" rx="10" fill="#EBF3F4" stroke="#286A75" stroke-opacity="0.28" stroke-width="1"/>
+        <text x="508" y="31.0" text-anchor="middle" class="mono" font-size="9.1" font-weight="650" fill="#286A75">0 re-briefing</text>
+      </g>
+
+      <g class="sb-top-done">
+        <text x="223" y="31.4" font-size="11.0" font-weight="650" fill="#1C1B19">✓ 2-turn architectural spar converged</text>
+        <rect x="468" y="17.5" width="90" height="20" rx="10" fill="#EAF5F0" stroke="#2E9E7B" stroke-opacity="0.34" stroke-width="1"/>
+        <text x="513" y="31.0" text-anchor="middle" class="mono" font-size="9.2" font-weight="650" fill="#237452">✓ synced</text>
+      </g>
+    </g>
+
+    <!-- DUAL DESKTOP WINDOWS (y=55..329, h=274px SNUG!) -->
+    <g class="scene2-body-in">
+      <!-- Crossbar Traces Across 68px Desk Gutter (x=288..356) -->
+      <line x1="288" y1="134" x2="356" y2="134" stroke="#2C2A27" stroke-opacity="0.24" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+      <line x1="288" y1="252" x2="356" y2="252" stroke="#286A75" stroke-opacity="0.34" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+
+      <!-- Center Matte COSPAN Bridge Chip (x=296..348, y=172..214) -->
+      <rect x="294" y="176" width="56" height="42" rx="11" fill="#221E18" fill-opacity="0.12"/>
+      <g clip-path="url(#mid-hub-clip)">
+        <rect x="296" y="172" width="52" height="42" rx="10" fill="#181817"/>
+        <rect x="296" y="172" width="21" height="2.2" fill="#2E9E7B"/>
+        <rect x="317" y="172" width="10" height="2.2" fill="#E5C148"/>
+        <rect x="327" y="172" width="21" height="2.2" fill="#3A8FD6"/>
+      </g>
+      <rect x="296" y="172" width="52" height="42" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+      <g transform="translate(312, 176.5)"><use href="#ic-cospan"/></g>
+      <text x="322" y="207.5" text-anchor="middle" class="mono" font-size="8.6" font-weight="700" fill="#EDEAE2">↻ #c92f</text>
+
+      <!-- Live On-Wire Square Packets -->
+      <g class="pkt-t1-out"><use href="#pkt-indigo"/></g>
+      <g class="pkt-t1-ret"><use href="#pkt-teal"/></g>
+      <g class="pkt-t2-out"><use href="#pkt-indigo"/></g>
+      <g class="pkt-t2-ret"><use href="#pkt-sage"/></g>
+
+      <!-- ===============================================================
+           LEFT WINDOW: MATTE CODEX · ASTRA TERMINAL (y=55..329, h=274)
+           =============================================================== -->
+      <use href="#left-term-shadow"/>
+      <rect x="20" y="55" width="268" height="274" rx="14" fill="#141413"/>
+
+      <g clip-path="url(#left-term-clip)">
+        <rect x="20" y="55" width="268" height="31" fill="#1C1C1A"/>
+        <line x1="20" y1="86" x2="288" y2="86" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+
+        <circle cx="36" cy="70.5" r="3.4" fill="#EB6A5E"/>
+        <circle cx="47" cy="70.5" r="3.4" fill="#F4BE4F"/>
+        <circle cx="58" cy="70.5" r="3.4" fill="#61C454"/>
+
+        <g transform="translate(70, 60.5)"><use href="#ic-codex"/></g>
+        <text x="93" y="74.2" class="mono" font-size="10.7" font-weight="650" fill="#F4F1EA">codex</text>
+        <g transform="translate(132, 64.5)"><use href="#ic-astra-12"/></g>
+        <text x="148" y="74.2" class="mono" font-size="10.1" font-weight="550" fill="#CEC4F2">astra</text>
+        <text x="276" y="74.2" text-anchor="end" class="mono" font-size="9.1" fill="#8E8A82">host CLI</text>
+
+        <!-- Turn 1 CLI Block (y=96..172, h=76px SNUG!) -->
+        <g class="t1-ask">
+          <rect x="31" y="96" width="246" height="76" rx="9" fill="#1B1C19" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+          <text x="42" y="112.5" class="mono" font-size="9.2" font-weight="650" fill="#CEC4F2">❯ $cospan:agy send</text>
+          <text x="266" y="112.5" text-anchor="end" class="mono" font-size="8.8" fill="#8E8A82">plan.md</text>
+
+          <text x="42" y="131.5" font-size="11.3" font-weight="600" fill="#F4F1EA">“Any blind spots in our</text>
+          <text x="42" y="147.0" font-size="11.3" font-weight="600" fill="#F4F1EA">dual-writer cache plan?”</text>
+          <text x="42" y="162.5" class="mono" font-size="8.9" fill="#8E8A82">→ dispatched in background</text>
+        </g>
+
+        <!-- Turn 2 CLI Block (y=181..261, h=80px SNUG! Tight 18px rhythm!) -->
+        <g class="t2-ask">
+          <rect x="31" y="181" width="246" height="80" rx="9" fill="#1B1C19" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1"/>
+          <rect x="31" y="189" width="2.5" height="64" rx="1.2" fill="#6ECF9A"/>
+          <text x="42" y="198.0" class="mono" font-size="9.2" font-weight="650" fill="#7AD6A4">❯ $cospan:agy continue #c92f</text>
+
+          <text x="42" y="217.0" font-size="11.3" font-weight="600" fill="#F4F1EA">“What if single-writer WAL</text>
+          <text x="42" y="232.5" font-size="11.3" font-weight="600" fill="#F4F1EA">crashes mid-flush?”</text>
+          <text x="42" y="249.5" class="mono" font-size="8.9" fill="#A8A49C">↳ 0 files re-sent · builds on Turn 1</text>
+        </g>
+
+        <!-- Snug Bottom Unblocked Status Strip (y=271..317, h=46px -> 36px at y=281..317? Wait: y=271..316, h=45 -> let's use h=42 at y=274..316!) -->
+        <rect x="31" y="274" width="246" height="43" rx="8.5" fill="#1B1C19" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+        <g class="host-strip-work">
+          <text x="42" y="291.5" class="mono" font-size="9.0" fill="#B5B1A8">● Host unblocked · editing plan.md</text>
+          <rect x="42" y="302" width="224" height="4.2" rx="2.1" fill="#2A2A27"/>
+          <rect class="host-prog-fill" x="42" y="302" width="224" height="4.2" rx="2.1" fill="#CEC4F2"/>
+        </g>
+        <g class="host-strip-done">
+          <rect x="31" y="274" width="246" height="43" rx="8.5" fill="#1B1C19" stroke="#7AD6A4" stroke-opacity="0.40" stroke-width="1"/>
+          <text x="42" y="292.5" font-size="10.6" font-weight="650" fill="#7AD6A4">✓ plan.md v2 locked &amp; verified</text>
+          <text x="42" y="307.5" class="mono" font-size="8.9" fill="#A8A49C">2 turns converged · ready to code</text>
+        </g>
+      </g>
+
+      <rect x="20" y="55" width="268" height="274" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+
+      <!-- ===============================================================
+           RIGHT WINDOW: TACTILE PAPER-WHITE ANTIGRAVITY THREAD (y=55..329)
+           =============================================================== -->
+      <use href="#right-ide-shadow"/>
+      <rect x="356" y="55" width="268" height="274" rx="14" fill="#FCFBF8"/>
+
+      <g clip-path="url(#right-ide-clip)">
+        <rect x="356" y="86" width="268" height="243" fill="url(#paper-dots)"/>
+
+        <rect x="356" y="55" width="268" height="31" fill="#F4F1EA"/>
+        <line x1="356" y1="86" x2="624" y2="86" stroke="#1C1B19" stroke-opacity="0.075" stroke-width="1"/>
+
+        <circle cx="371" cy="70.5" r="3.4" fill="#EB6A5E"/>
+        <circle cx="382" cy="70.5" r="3.4" fill="#F4BE4F"/>
+        <circle cx="393" cy="70.5" r="3.4" fill="#61C454"/>
+
+        <rect x="403" y="60" width="146" height="21" rx="6.5" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.09" stroke-width="1"/>
+        <g transform="translate(409, 62.5)"><use href="#ic-agy"/></g>
+        <text x="427" y="74.1" font-size="10.4" font-weight="650" fill="#1C1B19">Antigravity</text>
+        <g transform="translate(489, 64.5)"><use href="#ic-carbon-14"/></g>
+        <text x="504" y="74.1" class="mono" font-size="9.8" font-weight="600" fill="#286A75">carbon</text>
+        <text x="613" y="74.1" text-anchor="end" class="mono" font-size="9.0" font-weight="600" fill="#6E6960">2nd brain</text>
+
+        <!-- Turn 1A: SNUG 36px Thinking Pill (NO empty tall box while thinking!) -->
+        <g class="t1-think-pill">
+          <rect x="367" y="98" width="246" height="36" rx="10" fill="#201C16" fill-opacity="0.03"/>
+          <rect x="367" y="96" width="246" height="36" rx="10" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+          <g transform="translate(380, 107)"><use href="#st-spin-teal"/></g>
+          <text x="400" y="118" class="mono" font-size="9.8" fill="#57534C">Auditing plan.md invariants…</text>
+        </g>
+
+        <!-- Turn 1B: SNUG 88px Critique Card (y=96..184) -->
+        <g class="t1-insight-card">
+          <rect x="367" y="98" width="246" height="88" rx="10.5" fill="#201C16" fill-opacity="0.035"/>
+          <rect x="367" y="96" width="246" height="88" rx="10.5" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+
+          <rect x="378" y="105" width="112" height="17" rx="5" fill="#FBF1EB" stroke="#D4714E" stroke-opacity="0.28" stroke-width="1"/>
+          <text x="434" y="116.8" text-anchor="middle" class="mono" font-size="8.6" font-weight="650" fill="#B85C3C">Turn 1 · Blind spot</text>
+
+          <text x="378" y="139" font-size="11.5" font-weight="650" fill="#1C1B19">Dual writers risk split-brain</text>
+
+          <rect x="378" y="149" width="224" height="25" rx="6" fill="#F4F1EA" stroke="#1C1B19" stroke-opacity="0.065" stroke-width="1"/>
+          <rect x="378" y="152" width="2.5" height="19" rx="1.2" fill="#286A75"/>
+          <text x="389" y="165.0" class="mono" font-size="9.3" font-weight="600" fill="#2C2A27">Route → single-writer WAL log</text>
+        </g>
+
+        <!-- Tactile Memory Connector (y=184..214, h=30px tight!) -->
+        <g class="mem-link">
+          <line x1="490" y1="184" x2="490" y2="215" stroke="#2E9E7B" stroke-width="1.6"/>
+          <rect x="421" y="190" width="138" height="19" rx="9.5" fill="#FFFFFF" stroke="#2E9E7B" stroke-opacity="0.38" stroke-width="1"/>
+          <text x="490" y="202.8" text-anchor="middle" class="mono" font-size="8.7" font-weight="650" fill="#237452">↻ memory kept (#c92f)</text>
+        </g>
+
+        <!-- Turn 2A: SNUG 36px Verifying Pill (Replaces the tall hollow box Keli boxed in red!) -->
+        <g class="t2-think-pill">
+          <rect x="367" y="217" width="246" height="36" rx="10" fill="#201C16" fill-opacity="0.03"/>
+          <rect x="367" y="215" width="246" height="36" rx="10" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+          <g transform="translate(380, 226)"><use href="#st-spin-teal"/></g>
+          <text x="400" y="237" class="mono" font-size="9.8" fill="#57534C">Verifying WAL mid-flush crash…</text>
+        </g>
+
+        <!-- Turn 2B: SNUG 102px Proof Card (y=215..317, exact bottom baseline alignment y=317 with Left Window!) -->
+        <g class="t2-verified-card">
+          <rect x="367" y="217" width="246" height="102" rx="10.5" fill="#201C16" fill-opacity="0.035"/>
+          <rect x="367" y="215" width="246" height="102" rx="10.5" fill="#FFFFFF" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
+
+          <rect x="378" y="224" width="122" height="17" rx="5" fill="#EAF5F0" stroke="#2E9E7B" stroke-opacity="0.30" stroke-width="1"/>
+          <text x="439" y="235.8" text-anchor="middle" class="mono" font-size="8.6" font-weight="650" fill="#237452">Turn 2 · Crash-safe</text>
+
+          <text x="378" y="258" font-size="11.5" font-weight="650" fill="#1C1B19">Idempotent tail-truncation</text>
+
+          <rect x="378" y="269" width="224" height="37" rx="6" fill="#F4F1EA" stroke="#1C1B19" stroke-opacity="0.065" stroke-width="1"/>
+          <rect x="378" y="273" width="2.5" height="29" rx="1.2" fill="#2D6650"/>
+          <text x="389" y="284.5" class="mono" font-size="9.2" font-weight="650" fill="#237452">✓ CRC drops partial tail frame</text>
+          <text x="389" y="298.5" class="mono" font-size="8.8" fill="#5E5950">0 data loss · 0 host context bloat</text>
+        </g>
+      </g>
+
+      <rect x="356.5" y="55.5" width="267" height="273" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1"/>
+      <rect x="356" y="55" width="268" height="274" rx="14" fill="none" stroke="#1C1B19" stroke-opacity="0.095" stroke-width="1"/>
     </g>
   </g>
-  <g class="firstReply">
-    <text x="842" y="183" fill="#ECE8DF" class="ui end">Retries can deadlock. Use a write-ahead log.</text>
-    <circle cx="851" cy="194" r="4.5" fill="#81C5FF"/>
-    <path d="M851 194H381" stroke="#81C5FF" fill="none" stroke-width="2" class="replyOne" pathLength="1" stroke-dasharray="1"/>
-    <g class="replyOneTip">
-      <path d="M387 189l-6 5 6 5" stroke="#81C5FF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-  </g>
-  <g class="resume">
-    <rect x="493" y="210" width="246" height="32" rx="7" fill="#222B38" stroke="#475D77"/>
-    <text x="616" y="232" fill="#ECE8DF" class="mid"><tspan fill="#81C5FF" font-weight="600">continue</tspan> --id agy-9c1e</text>
-  </g>
-  <g class="retain">
-    <rect x="448" y="245" width="336" height="24" rx="0" fill="#16171B"/>
-    <text x="616" y="262" fill="#B8B3AA" font-size="15" class="mid ui">Context retained · plan.md + 14 SQL callers</text>
-  </g>
-  <g class="followUp">
-    <text x="390" y="293" fill="#ECE8DF" class="ui">What if we crash during replay?</text>
-    <circle cx="381" cy="304" r="4.5" fill="#A5B4FC"/>
-    <path d="M381 304H851" stroke="#A5B4FC" fill="none" stroke-width="2" class="questionTwo" pathLength="1" stroke-dasharray="1"/>
-    <g class="questionTwoTip">
-      <path d="M845 299l6 5-6 5" stroke="#A5B4FC" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-  </g>
-  <g class="answer">
-    <text x="842" y="341" fill="#ECE8DF" class="ui end">Resume from the last checkpoint.</text>
-    <circle cx="851" cy="352" r="4.5" fill="#81C5FF"/>
-    <path d="M851 352H381" stroke="#81C5FF" fill="none" stroke-width="2" class="replyTwo" pathLength="1" stroke-dasharray="1"/>
-    <g class="replyTwoTip">
-      <path d="M387 347l-6 5 6 5" stroke="#81C5FF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-  </g>
 
-
-  <!-- Cospan bridge and harness legend -->
-  <rect x="311" y="203" width="32" height="32" rx="8" fill="#1C1E24" stroke="#494A56"/>
-  <use href="#ic-cospan" transform="translate(316 208) scale(1.1)"/>
-  <use href="#ic-codex" transform="translate(37 393) scale(1.1)"/>
-  <text x="67" y="409" fill="#ECE8DF" font-size="15" class="ui strong">GPT-6.3-Astra</text>
-  <use href="#ic-agy" transform="translate(223 393) scale(1.375)"/>
-  <text x="253" y="409" fill="#ECE8DF" font-size="15" class="ui strong">Gemini 4 Carbon</text>
-  <text x="882" y="409" fill="#F6C453" font-size="15" class="end waitFirst">cospan wait agy-9c1e</text>
-  <text x="882" y="409" fill="#74D8A1" font-size="15" class="end wakeFirst">async wakeup · turn 1/2</text>
-  <text x="882" y="409" fill="#F6C453" font-size="15" class="end waitNext">cospan wait agy-b624</text>
-  <text x="882" y="409" fill="#74D8A1" font-size="15" class="end settled">async wakeup · turn 2/2</text>
+  <!-- Subtle Outer Desk Frame Rim -->
+  <rect x="1" y="1" width="642" height="342" rx="16" fill="none" stroke="#1C1B19" stroke-opacity="0.11" stroke-width="1.2"/>
 </svg>

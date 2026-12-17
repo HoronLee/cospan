@@ -58,7 +58,15 @@ function packageReadme() {
       /^(https:\/\/github\.com\/user-attachments\/assets\/\S+)[ \t]*$/gm,
       '[▶ Watch the 40s demo video on GitHub]($1)'
     );
-  for (const asset of ['logo/cospan.svg', 'badges/npm-cospan.svg', 'cuj-carbon-sol.svg']) {
+  for (const asset of [
+    'logo/cospan.svg',
+    'badges/npm-cospan.svg',
+    'badges/cuj-automation.svg',
+    'cuj-carbon-sol.svg',
+    'cuj-astra-carbon.svg',
+    'cuj-flow-automation.svg',
+    'cuj-cospan-flow.svg',
+  ]) {
     assert.ok(body.includes(raw + asset), asset);
   }
   assert.doesNotMatch(body, /^> \[!(?:TIP|NOTE|IMPORTANT|WARNING|CAUTION)\]/m);

@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/cospan"><img src="assets/badges/npm-cospan.svg" height="20" alt="npm: cospan"></a> <a href="#cospan-flow"><img src="assets/badges/cospan-flow.svg" height="20" alt="cospan-flow: workflow"></a> <a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a><br>
+  <a href="https://www.npmjs.com/package/cospan"><img src="assets/badges/npm-cospan.svg" height="20" alt="npm: v0.2.5"></a> <a href="#cospan-flow"><img src="assets/badges/cospan-flow.svg" height="20" alt="cospan-flow: workflow"></a> <a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a><br>
   <a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/antigravity-plugin.svg" height="20" alt="Antigravity: plugin"></a> <a href="https://developers.openai.com/codex/"><img src="assets/badges/codex-plugin.svg" height="20" alt="Codex: plugin"></a> <a href="#安装"><img src="assets/badges/dsh-plugin.svg" height="20" alt="DeepSeek Harness: plugin"></a><br>
   <a href="https://claude.com/claude-code"><img src="assets/badges/claude-code-plugin.svg" height="20" alt="Claude Code: plugin"></a> <a href="#安装"><img src="assets/badges/grok-plugin.svg" height="20" alt="Grok Build: plugin"></a>
 </p>
@@ -13,7 +13,7 @@
 **跨 Coding Agent 的统一后台协作——让 Claude Code、Codex、Antigravity、DeepSeek Harness 和 Grok Build 互相调用。**
 零运行时依赖的本地 CLI、原生宿主插件与 stdio MCP Server，既能一句话在后台随手派活，也能把高频配合与无人值守任务沉淀成跨客户端工作流与自动化（[`cospan-flow`](#cospan-flow)）。
 
-[![Cospan 连接 Antigravity、Codex、Claude Code 与 DeepSeek Harness](assets/design.png)](assets/design.svg)
+[![Cospan 连接 Antigravity、Codex、Claude Code、DeepSeek Harness 与 Grok Build](assets/design.png)](assets/design.svg)
 
 <p align="center"><a href="#安装"><b>安装</b></a> · <a href="#常见用法"><b>常见用法</b></a> · <a href="#cospan-flow"><b>cospan-flow</b></a> · <a href="#底层机制"><b>底层机制</b></a> · <a href="#与同类方案对比"><b>方案对比</b></a> · <a href="#faq"><b>FAQ</b></a></p>
 
@@ -99,7 +99,7 @@ Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端�
 
 ## 为什么做 Cospan
 
-各家强力编程模型，往往都是在自家配套的客户端和工具链里调教得最好——所以真正该被调用的最小单位其实是**“模型 + 它自家的原生客户端”**。不同模型各有擅长：**Gemini 4 Carbon**（`agy`）适合做架构设计和方案规划，**GPT-6.2-Sol**（`codex`）适合深挖代码漏洞做 Review，**GPT-6.1-Terra**（`codex`）适合配合 Codex 直接操作浏览器测页面，而 **Claude**（`claude`）写前端界面和交互细节很稳。以前想把它们配合起来，只能人肉在不同窗口之间来回复制粘贴“传话”；现在可以让当前对话里的 AI 直接把活派给另一家。
+各家主力编程模型，往往都是在与它协同调教的原生客户端（Harness）里发挥得最好——自带顺手的工具循环、代码检索、沙箱执行与浏览器操控能力，所以真正该被编排的最小单位不是裸模型 API，而是完整的 **`Model × Harness`**。不同生态也各有长板：有的擅长长链路架构设计与规划，有的适合交叉挑刺做深层代码 Review 或直接操作浏览器实测 GUI，有的写前端界面和交互细节很稳，有的适合低成本快速扫库（各端内置的模型简写见[支持的工具与模型](#支持的工具与模型)）。把它们配合起来收益很大；但以前只能靠人在不同终端窗口之间来回复制粘贴“传话”，这些跨端派活与多轮协同本来就该交给 Agent 自己完成。
 
 沿用了 [`agy-staff`](https://github.com/keli-wen/agy-staff) 验证过的思路，Cospan 把跨客户端派活做成了**默认丢到后台跑、结果按需看**的模式：主对话把任务发出去之后不会卡住，也不会被对方翻文件、跑命令的过程刷屏，平时只收回总结好的结论，真要盯进度或查完整执行记录时再拉取即可。临时找帮手用 `/cospan-<工具>` 一句话派活；经常重复的多步闭环，直接用 [`cospan-flow`](#cospan-flow) 沉淀成不挑宿主的跨客户端工作流反复调用。
 
@@ -128,65 +128,39 @@ Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端�
 
 ### 跨工具配合的几个常见场景
 
-- <img src="assets/badges/cuj-parallel-review.svg" height="18" alt="Parallel Review"> **后台同时派 2 个 Sol 分头查代码** _（Antigravity → 2× Codex）_ — 把 `webhook/` 和 `retry/` 两个模块的排查拆给两个 `sol` 并行去查，你本地照常跑单测、改代码，两头互不耽误，谁查完结果自动回来汇总：
+- <img src="assets/badges/cuj-parallel-review.svg" height="18" alt="Parallel Review"> **后台并发拆单查代码，主窗口照常干活** _（Antigravity → 2× Codex）_ — 把 `webhook/` 和 `retry/` 两个模块分别派给两个独立的 `codex`（`sol`）后台会话并行深挖，主窗口里的 `agy`（`carbon`）照常跑单测改代码，两边查完自动合并唤醒：
 
   ```text
   /cospan-codex 同时派 2 个 sol 分别审查 webhook/ 与 retry/ 的改动，找出真正的 Bug。
   ```
 
-  <details>
-  <summary>查看动效执行轨迹</summary>
+  <p><img src="assets/cuj-carbon-sol.svg" width="580" alt="Antigravity (carbon) 在输入框发出 /cospan-codex 拆单指令，切入 1 对 2 并发执行：上方主窗口照常跑通本地 vitest 单测，下方 Cospan 并发拉起 2 个 Codex (sol) 终端分别深挖 webhook/ 与 retry/ 并自动合并唤醒摘要"></p>
 
-  <p><img src="assets/cuj-carbon-sol.svg" alt="Gemini 4 Carbon 使用 2 个并行 GPT-6.2-Sol 在后台同时审查 webhook/ 与 retry/"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-second-brain.svg" height="18" alt="Second Brain"> **请 Carbon 当第二大脑多轮把关方案** _（Codex ⇄ Antigravity）_ — 用 Astra 写代码时让另一家模型帮着挑 `docs/plan.md` 方案里的毛病、问有没有更稳的改法，同一段上下文还能接着追问崩溃恢复细节，主窗口不用干等：
+- <img src="assets/badges/cuj-second-brain.svg" height="18" alt="Second Brain"> **跨家族“第二大脑”多轮切磋方案** _（Codex ⇄ Antigravity）_ — 用 `codex`（`astra`）推进需求时，请独立的 `agy`（`carbon`）会话帮着给 `docs/plan.md` 挑盲点，并直接在同一段上下文里续接追问（`send` → `continue`）崩溃恢复细节，主窗口全程不干等：
 
   ```text
   $cospan:agy 请 carbon 帮忙看看 docs/plan.md 方案哪里有盲点、有没有更简洁的做法，并继续核实崩溃恢复。
   ```
 
-  <details>
-  <summary>查看动效执行轨迹</summary>
+  <p><img src="assets/cuj-astra-carbon.svg" width="580" alt="Codex (astra) 在输入框发出 $cospan:agy 咨询指令，切入持久会话 #c92f 与 Antigravity (carbon) 第二大脑跨 Turn 1 (send) 与 Turn 2 (continue) 共享记忆往返推演方案与崩溃恢复，主窗口全程不阻塞"></p>
 
-  <p><img src="assets/cuj-astra-carbon.svg" alt="GPT-6.3-Astra 跨 2 轮咨询 Gemini 4 Carbon，挑刺 docs/plan.md 并核实崩溃恢复"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-computer-use.svg" height="18" alt="Computer Use"> **把打开浏览器实测页面的活交给 Terra** _（Claude Code → Codex）_ — 主线留在 **Claude Sonnet** 写代码、跑单测，把“打开本地网页、实际走一遍结账优惠券流程、看看手机屏幕下有没有遮挡”交给 **GPT-6.1-Terra** 去点点看：
+- <img src="assets/badges/cuj-computer-use.svg" height="18" alt="Computer Use"> **把打开真实浏览器测页面的活交给专长端** _（Claude Code → Codex）_ — 主线留在 `claude`（`sonnet`）写代码、跑单测，把“打开本地应用、实际点一遍结账优惠券流程、检查窄屏下按钮有没有遮挡”交给带原生浏览器操控能力的 `codex`（`terra`）：
 
   ```text
   /cospan:codex 让 terra 打开本地应用，实际走一遍结账优惠券流程并检查界面状态。
   ```
 
-  <p><img src="assets/cuj-claude-terra-zh.gif" width="540" alt="Claude Sonnet 让 GPT-6.1-Terra 打开浏览器，在 375px 下测试 SAVE20 并抓出移动端按钮遮挡 Bug"></p>
+  <p><img src="assets/cuj-claude-terra-zh.gif" width="540" alt="Claude Code (sonnet) 让 Codex (terra) 打开浏览器，在 375px 移动端宽度下实测 SAVE20 并抓出按钮遮挡 Bug"></p>
 
-- <img src="assets/badges/cuj-fast-sidecars.svg" height="18" alt="Fast Sidecars"> **把翻代码和跑核查分给快又省的模型，替 Fable 省额度** _（Claude Code → Antigravity + DeepSeek Harness）_ — 一边让 `hydrogen` 去梳理鉴权刷新入口，一边让 `v4.1-flash` 去查并发 401 下的锁竞争，主对话保持干净，不浪费旗舰模型上下文和额度：
-
-  ```text
-  让 hydrogen 快速梳理鉴权刷新入口，同时让 v4.1-flash 核查并发 401 下的锁竞争。
-  ```
-
-  <details>
-  <summary>查看动效执行轨迹</summary>
-
-  <p><img src="assets/cuj-fanout-sidecars.svg" alt="Claude Fable 并行将鉴权梳理交给 Gemini 4 Hydrogen，将竞争核查交给 DeepSeek V4.1 Flash"></p>
-
-  </details>
-
-- <img src="assets/badges/cuj-full-pipeline.svg" height="18" alt="Full Pipeline"> **让 Carbon 当总管，串起多模型接力干完整套流程** _（Antigravity ⇄ Codex + ×N Antigravity）_ — 先请 `astra` 审方案，再并发派多个 `hydrogen` 跑完各组实验，然后交给 `sol` 做最终审查，最后把 `sol` 提的修改意见退回给 `hydrogen` 收尾改干净：
+- <img src="assets/badges/cuj-automation.svg" height="18" alt="Automation"> **定时无人值守的跨家族巡检与自愈** _（定时触发 → `cospan-flow`）_ — 把客户端自带的 Automation、`cron` 或 CI 定时任务指向 [`cospan-flow`](#cospan-flow)，空转时零 Token 退出，有变更时自动跨生态盲审、修复并交叉复核，早上直接收结论：
 
   ```text
-  先让 astra 审查我的方案，再同时派 hydrogen 跑完各组实验，接着让 sol 做最终审查，并把 sol 的建议交回 hydrogen 过最后一遍。
+  设置每天凌晨 02:00 的定时巡检任务，运行 /cospan-flow nightly-audit
   ```
 
-  <details>
-  <summary>查看动效执行轨迹</summary>
+  <p><img src="assets/cuj-flow-automation.svg" width="580" alt="在输入框中设置每天 02:00 AM 的 /cospan-flow nightly-audit 定时任务，时间到达 02:00 AM 时顶部时钟自动唤醒休眠的 Flow · nightly-audit，跨 Claude (opus)、Antigravity (neon)、DeepSeek (flash)、Grok (build) 与 Codex (sol) 完成并发巡检、自动修复与交叉复核"></p>
 
-  <p><img src="assets/cuj-research-pipeline.svg" alt="Carbon 作为主控与 Astra 敲定方案，派 Hydrogen ×N 并行做实验，经 Sol 审查后由 Hydrogen 完成最后一轮修改"></p>
-
-  </details>
+_想替主力旗舰模型省上下文和额度？也可以一句话把扫库和并发核查同时拆给 `agy`（`hydrogen`）、`dsh`（`flash`）或 `grok`（`fast`）；固定重复的多阶段接力则可以直接写成下面的 [`cospan-flow`](#cospan-flow)。_
 
 <a id="cospan-flow"></a>
 
@@ -203,7 +177,7 @@ Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端�
 
 > `/cospan-flow` _“运行 `ship` 修复重试锁边界问题（#20）。”_
 
-![cospan-flow 动态演示：运行 .cospan/flows/ship/flow.mjs，以 orchestrate() 与 refine() 编排全部 5 个 Harness（Claude、Antigravity、DeepSeek、Grok、Codex），左侧同步展示代码与阶段 Flow Profile，右侧实时呈现 Sidebar Flow 拓扑树](assets/cuj-cospan-flow.svg)
+![cospan-flow 跨客户端工作流演示：左侧定义一次 ship.mjs 三阶段流水线，Cospan Flow 自动通过 orchestrate() 并行调度 Claude (sonnet)、Antigravity (neon)、DeepSeek (flash) 与 Grok (build)，经 Codex (sol) refine() 审查修复闭环后输出已验证结果](assets/cuj-cospan-flow.svg)
 
 宿主会在后台独立进程跑完整个流程（也可以直接让 AI 帮你写好工作流脚本），不占主对话上下文，跑完自动附带阶段耗时与瓶颈画像（支持通过 `trace.upsertIn(prBody)` 将 Mermaid 执行图直接写入 PR 描述）。Cospan 日常迭代自身的工作流见 [`.cospan/flows/`](.cospan/flows/)。
 
@@ -214,10 +188,10 @@ Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端�
 import { agent, synthesize, orchestrate, refine } from 'cospan/flow';
 import specPrompt from './spec.md'; // 同目录 .md/.txt 提示词可直接按 UTF-8 字符串 import
 
-const architect = agent('agy/gemini-4-carbon', { effort: 'high', readonly: true });
-const secAuditor = agent('codex/gpt-6.2-sol', { effort: 'high', readonly: true });
-const techLead = agent('agy/gemini-4-neon', { effort: 'high' });
-const moduleCoder = agent('agy/gemini-4-hydrogen', {
+const architect = agent('agy/carbon', { effort: 'high', readonly: true });
+const secAuditor = agent('codex/sol', { effort: 'high', readonly: true });
+const techLead = agent('agy/neon', { effort: 'high' });
+const moduleCoder = agent('agy/hydrogen', {
   effort: 'high',
   description: 'Implement scoped module edits and unit tests.',
 });

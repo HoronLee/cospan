@@ -131,7 +131,7 @@ Follow this deterministic checklist when cutting a `vX.Y.Z` release (see [`docs/
    - Audit external PR/commit contributors since the previous tag with `gh api repos/keli-wen/cospan/releases/generate-notes -f tag_name=vX.Y.Z -f previous_tag_name=vPREV --jq '.body'` (and cross-check `git log vPREV..HEAD` for `Co-authored-by` trailers).
    - Create `docs/releases/vX.Y.Z.md` (header image + `cospan-codex` attribution, `## Highlights`, `### What's New` with inline `by @<handle>` credits on external PRs, `## Validation`, `## Contributors` whenever non-maintainer PRs landed, and agent-first `## Upgrade` pinned to `vX.Y.Z`) and prepend the release to `docs/releases/README.md`.
 4. **Verify & open the Release PR:**
-   - Run `npm run sync:bundles`, `npm run lint`, `npm run format:check`, `npm test`, and `node bin/cospan.mjs doctor --check`.
+   - Run `npm run sync:bundles` (which also refreshes `assets/badges/npm-cospan.svg`), `npm run lint`, `npm run format:check`, `npm test`, and `node bin/cospan.mjs doctor --check`.
    - Open `chore(release): cospan vX.Y.Z — <headline>` with labels `chore` + affected areas (`core`, `drivers`, `hosts`, `ADLC`). Confirm `Tests (Windows)` CI passes before merging whenever the release includes runtime, lifecycle, locking, or OS-path changes.
 5. **Tag & publish GitHub Release (after merge):**
    - Squash-merge the release PR, fast-forward `master`, and push an annotated tag:

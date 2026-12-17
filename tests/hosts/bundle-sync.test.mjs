@@ -184,6 +184,10 @@ test('sync-bundles redirects generated files and leaves the host untouched', (t)
       fs.readFileSync(path.join(output, 'dsh/client.js'), 'utf8'),
       buildDshClientBundle()
     );
+    assert.match(
+      fs.readFileSync(path.join(output, 'assets/badges/npm-cospan.svg'), 'utf8'),
+      /aria-label="npm: v\d+\.\d+\.\d+/
+    );
   }
 
   for (const file of ['skills', '.codex-plugin', '.mcp.json', 'dsh/client.js']) {

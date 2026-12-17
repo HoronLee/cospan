@@ -53,6 +53,9 @@ test('all plugin manifests share the exact PACKAGE_VERSION', () => {
     const data = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'));
     assert.equal(data.version, PACKAGE_VERSION, `${rel} version must match package.json`);
   }
+  const npmBadge = fs.readFileSync(path.join(ROOT_DIR, 'assets/badges/npm-cospan.svg'), 'utf8');
+  assert.ok(npmBadge.includes(`aria-label="npm: v${PACKAGE_VERSION}"`), 'npm badge aria-label');
+  assert.ok(npmBadge.includes(`<title>npm: v${PACKAGE_VERSION}</title>`), 'npm badge title');
 });
 
 test('packaged version fallback matches the release when package.json is unavailable', async () => {
