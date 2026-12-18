@@ -2,7 +2,7 @@
 
 Cospan is designed to be developed and verified cleanly by **both human contributors and coding agents**. This guide defines the concrete engineering rules, offline test setup, and verification matrix required before opening a pull request.
 
-> **For coding agents & reviewers:** Read [`AGENTS.md`](AGENTS.md) and this file before editing code, run a pre-review cleanup pass using [`SIMPLIFY.md`](SIMPLIFY.md), and apply [`REVIEW.md`](REVIEW.md) when reviewing or preparing high-risk changes. Follow the [Verification Matrix](#verification-matrix-for-agents--humans) for every surface you touch, and report actual observed outputs—never fabricated checkmarks—in the pull request body.
+> **For coding agents & reviewers:** Read [`AGENTS.md`](AGENTS.md) and this file before editing code, run a pre-review cleanup pass using [`SIMPLIFY.md`](SIMPLIFY.md), and apply [`REVIEW.md`](REVIEW.md) when reviewing or preparing high-risk changes. Follow the [Verification Matrix](#3-verification-matrix-for-agents--humans) for every surface you touch, and report actual observed outputs—never fabricated checkmarks—in the pull request body.
 
 ---
 
@@ -70,6 +70,12 @@ Use the matching template in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/
 - **Feature Request / RFC** (`feature`): new capabilities, CLI/MCP ergonomics, or protocol improvements.
 - **New Harness or Model Support** (`feature`, `drivers`): adding a new target coding agent CLI or model/effort mapping.
 
+### Real workflows this repo runs on itself
+
+Cospan dogfoods two end-to-end dev tracks — [`.cospan/flows/dev-backend/flow.mjs`](.cospan/flows/dev-backend/flow.mjs) for core runtime/CLI work and [`.cospan/flows/dev-misc/flow.mjs`](.cospan/flows/dev-misc/flow.mjs) for sidebar UI/docs/mixed work — plus [`.cospan/flows/review/flow.mjs`](.cospan/flows/review/flow.mjs) for standalone read-only review + simplify:
+
+![Cospan's two live dev workflows: dev-backend (Core · Runtime) and dev-misc (UI · Docs · Mixed)](assets/flow-dev-cards.png)
+
 ### Submitting a Pull Request
 
 > **Default PR cadence:** branch/worktree from `master` → implement + [`SIMPLIFY.md`](SIMPLIFY.md) pass + local Base Gate → **1 round** of independent [`REVIEW.md`](REVIEW.md) when high-risk → fix blockers and self-verify diff + gates → open PR, apply labels, and confirm CI (including `Tests (Windows)`).
@@ -125,7 +131,7 @@ Follow this deterministic checklist when cutting a `vX.Y.Z` release (see [`docs/
    - Audit external PR/commit contributors since the previous tag with `gh api repos/keli-wen/cospan/releases/generate-notes -f tag_name=vX.Y.Z -f previous_tag_name=vPREV --jq '.body'` (and cross-check `git log vPREV..HEAD` for `Co-authored-by` trailers).
    - Create `docs/releases/vX.Y.Z.md` (header image + `cospan-codex` attribution, `## Highlights`, `### What's New` with inline `by @<handle>` credits on external PRs, `## Validation`, `## Contributors` whenever non-maintainer PRs landed, and agent-first `## Upgrade` pinned to `vX.Y.Z`) and prepend the release to `docs/releases/README.md`.
 4. **Verify & open the Release PR:**
-   - Run `npm run sync:bundles`, `npm run lint`, `npm run format:check`, `npm test`, and `node bin/cospan.mjs doctor --check`.
+   - Run `npm run sync:bundles` (which also refreshes `assets/badges/npm-cospan.svg`), `npm run lint`, `npm run format:check`, `npm test`, and `node bin/cospan.mjs doctor --check`.
    - Open `chore(release): cospan vX.Y.Z — <headline>` with labels `chore` + affected areas (`core`, `drivers`, `hosts`, `ADLC`). Confirm `Tests (Windows)` CI passes before merging whenever the release includes runtime, lifecycle, locking, or OS-path changes.
 5. **Tag & publish GitHub Release (after merge):**
    - Squash-merge the release PR, fast-forward `master`, and push an annotated tag:
