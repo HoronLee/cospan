@@ -167,13 +167,17 @@ Unlike vendor-locked workflows tied to a single coding app or proprietary DSL, `
 | **`agent(spec, opts)`**         | **Prompt chaining, routing & sectioning** — stateless `Model × Harness` unit (`effort`, `readonly`, JSON `schema` self-repair, `{ cwd }`). `.run()` returns a resumable `Session` (`.continue()`, `.touches()`, `.diff`) composed with plain `await`, `if`, and `Promise.all`. |
 | **`synthesize(prompt, opts)`**  | **Parallelization (voting)** — runs diverse `agents` independently in parallel (`readonly`) without anchoring each other, then merges consensus and trade-offs via `synthesizer`.                                                                                              |
 | **`orchestrate(prompt, opts)`** | **Orchestrator-workers** — a central `lead` dynamically breaks down open-ended tasks at runtime, delegates `0..N` parallel subtasks across `workers`, and returns `lead`'s resumable `Session`.                                                                                |
-| **`refine(session, opts)`**     | **Evaluator-optimizer** — iterative loop where `evaluator` (agent or JS fn) audits L0 git manifests and feeds rework back into the generator's `session` via `.continue()` until `pass` or P0 `blocked`.                                                                       |
+| **`refine(session, opts)`**     | **Evaluator-optimizer** — iterative loop where `evaluator` (agent or JS fn) audits L0 git manifests and feeds rework back into the generator's `session` via `.continue()` until it passes, exhausts its rounds, or needs external help.                                       |
 
 > `/cospan-flow` _"Run `ship` to fix retry lock bounds (#20)."_
 
 ![Programmable cross-harness workflow with cospan-flow: define ship.mjs once on the left while Cospan Flow orchestrates parallel specialists across Claude (sonnet), Antigravity (neon), DeepSeek (flash), and Grok (build), runs an automated Codex (sol) refine loop, and ships verified code](assets/cuj-cospan-flow.svg)
 
 Your host agent runs the workflow detached out-of-process (or can author a new flow for you), keeps your context window clean, and profiles stage bottlenecks automatically (with optional PR-ready Mermaid traces via `trace.upsertIn(prBody)`). Cospan dogfoods its own development workflows in [`.cospan/flows/`](.cospan/flows/).
+
+**Resume a halted or failed flow** with `cospan flow continue <flow-id> --prompt "Keep the existing API" --wait` (or omit `--prompt` to retry a failed step, and add `--extra-rounds N` when a flow halted at an exhausted `refine()` stage). Both coder and evaluator receive the decision, and completed prior turns reuse their saved sessions under the same flow ID (keep other JS side effects idempotent). If the flow script changed or the flow already completed past its final stage, start a new flow or continue a child job directly with `cospan continue --id <job-id>`. Inspect the full history with `cospan flow trace <flow-id>`.
+
+`refine()` uses `revise` for all fixable defects, including P0 security and data-loss bugs. It reserves `blocked` for external issues such as missing authorization or a human decision. Set `allowBlocked: false` to accept only `pass` and `revise`.
 
 <details>
 <summary>Full example: end-to-end feature workflow composing all 4 primitives (<code>.cospan/flows/ship/flow.mjs</code>)</summary>
@@ -212,7 +216,7 @@ export default async ({ prompt: taskPrompt }) => {
     maxRounds: 2,
     stage: 'review',
   });
-  if (leadSession.blocked) return leadSession; // halt only on true P0 blockers
+  if (leadSession.blocked) return leadSession; // halt for an external decision or dependency
 
   // 4. Prompt chaining: resume the same lead session to run gates & summarize
   return await leadSession.continue('Run full test gates and summarize the changes.', {

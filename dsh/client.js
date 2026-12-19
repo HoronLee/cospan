@@ -2926,6 +2926,9 @@ ol.cospan-md-list {
         const STRINGS = {
           zh: {
             backTip: '返回委派任务（Esc）',
+            override: '人工裁决',
+            resume: '继续执行',
+            origin: '来源流程',
             initialCheck: '初检',
             fixN: (n) => `修复 ${n}`,
             recheckN: (n) => `复检 ${n}`,
@@ -2987,6 +2990,9 @@ ol.cospan-md-list {
           },
           en: {
             backTip: 'Back to tasks (Esc)',
+            override: 'Host override',
+            resume: 'Resumed',
+            origin: 'Origin flow',
             initialCheck: 'Initial check',
             fixN: (n) => `Fix ${n}`,
             recheckN: (n) => `Recheck ${n}`,
@@ -3131,8 +3137,21 @@ ol.cospan-md-list {
               role: k.flow_role || null,
               verdict: (step && step.verdict) || null,
               summary: (step && step.summary) || '',
+              historical: Boolean(step && step.historical),
               spawned: [],
             };
+          });
+          // Host interventions and JS evaluations have no child job or detail endpoint.
+          steps.forEach((step, index) => {
+            if (step.job_id || (!step.resume_stage && step.target !== 'js')) return;
+            jobs.push({
+              ...step,
+              id: `trace:${index}`,
+              traceOnly: true,
+              event: step.resume_stage ? step.stage : null,
+              stage: step.resume_stage || step.stage,
+              spawned: [],
+            });
           });
           const byId = new Map(jobs.map((j) => [j.id, j]));
           const isSpawned = (j) => !j.flow_stage && j.parent_job_id && j.parent_job_id !== flow.id;
@@ -3155,9 +3174,10 @@ ol.cospan-md-list {
 
         // A blocked flow without trace verdicts yet: the last evaluation is the one that blocked.
         function guessBlocked(flow, jobs) {
-          if (flow.status !== 'attention' || jobs.some((j) => j.verdict === 'blocked')) return;
-          const evals = jobs.filter((j) => roundOf(j.stage)?.kind === 'eval' && !isRunning(j));
-          if (evals.length) evals[evals.length - 1].verdict = 'blocked';
+          if (flow.status !== 'attention') return null;
+          const last = jobs.findLast((j) => roundOf(j.stage)?.kind === 'eval' && !isRunning(j));
+          if (last && !last.verdict) last.verdict = 'blocked';
+          return last?.verdict === 'blocked' ? last : null;
         }
 
         function inferKind(stageJobs) {
@@ -3263,9 +3283,10 @@ ol.cospan-md-list {
         function stageState(stageJobs, rows, ended) {
           if (!stageJobs.length) return ended ? 'skipped' : 'predicted';
           if (stageJobs.some(isRunning)) return 'running';
-          if (stageJobs.some((j) => j.verdict === 'blocked' || j.status === 'attention'))
+          const finals = rows.map((r) => r.job).filter((j) => !j.event && !j.historical);
+          const latest = finals[finals.length - 1];
+          if (latest?.verdict === 'blocked' || finals.some((j) => j.status === 'attention'))
             return 'blocked';
-          const finals = rows.map((r) => r.job);
           if (finals.some((j) => j.status === 'error' || j.status === 'crashed')) return 'error';
           if (finals.some((j) => j.status === 'canceled')) return 'canceled';
           return 'done';
@@ -3282,7 +3303,10 @@ ol.cospan-md-list {
 
         function buildFlowModel(flow, kids, graph) {
           const jobs = annotateJobs(flow, kids || [], graph);
-          guessBlocked(flow, jobs);
+          const blocked = guessBlocked(
+            flow,
+            jobs.filter((j) => !j.event && !j.historical)
+          );
           const observed = observedStages(jobs);
           const plan = graph && Array.isArray(graph.plan) && graph.plan.length ? graph.plan : null;
           const rawTiers = plan ? mergePlan(plan, observed) : inferTiers(observed);
@@ -3316,12 +3340,13 @@ ol.cospan-md-list {
             tiers,
             ended,
             sessions,
-            blocked: jobs.find((j) => j.verdict === 'blocked') || null,
+            blocked,
           };
         }
 
         // ───────────── wording ─────────────
         function jobLabel(j, L) {
+          if (j.event) return L[j.event];
           const r = roundOf(j.stage);
           if (r) return r.kind === 'fix' ? L.fixN(r.n) : r.n === 0 ? L.initialCheck : L.recheckN(r.n);
           if (j.worker) return j.role;
@@ -3339,15 +3364,16 @@ ol.cospan-md-list {
           const max = Number.isInteger(st.max) ? st.max : null;
           if (st.state === 'predicted' || st.state === 'skipped')
             return max !== null ? L.maxFix(max) : '';
-          const last = st.jobs[st.jobs.length - 1];
+          const last = st.jobs.findLast((j) => !j.event);
+          if (!last) return '';
           const round = (roundOf(last.stage) || { n: 0 }).n;
           if (st.state === 'running') {
             if (max === null) return '';
-            return round === 0 ? L.refineInitial(max) : L.refineRound(round, max);
+            return round === 0 ? L.refineInitial(max) : L.refineRound(round, Math.max(max, round));
           }
           if (st.state === 'blocked') return L.refineBlocked(round);
           if (last.verdict === 'pass') return L.refinePass(round);
-          if (last.verdict === 'revise' && max !== null) return L.refineExhausted(max);
+          if (last.verdict === 'revise') return L.refineExhausted(round);
           return '';
         }
 
@@ -3355,7 +3381,7 @@ ol.cospan-md-list {
           const roster = st.roster || [];
           if (st.state === 'predicted' || st.state === 'skipped')
             return roster.length ? L.orchPlan(roster.length) : '';
-          const lead = st.jobs.find((j) => j.role === 'lead');
+          const lead = st.jobs.findLast((j) => j.role === 'lead');
           const workerRows = (st.rows || []).filter((r) => r.job.worker);
           const runningW = workerRows.filter((r) => isRunning(r.job)).length;
           if (st.state === 'running') {
@@ -3369,9 +3395,10 @@ ol.cospan-md-list {
 
         function synthSummary(st, L) {
           const n =
-            (st.analysts && st.analysts.length) || st.jobs.filter((j) => j.role !== 'synthesizer').length;
+            (st.analysts && st.analysts.length) ||
+            st.jobs.filter((j) => !j.event && !j.historical && j.role !== 'synthesizer').length;
           if (st.state === 'running') {
-            const sj = st.jobs.find((j) => j.role === 'synthesizer');
+            const sj = st.jobs.findLast((j) => j.role === 'synthesizer');
             return sj && isRunning(sj) ? L.synthMerging : L.synthRunning(n);
           }
           return L.synthDone(n);
@@ -3404,7 +3431,7 @@ ol.cospan-md-list {
             const stages = new Set(run.map((j) => stageBase(j.stage)));
             if (stages.size > 1) return { text: L.posStages(stages.size) };
             if (run.length) return { text: L.posRunning(whereOf(run[run.length - 1], L)) };
-            const last = model.jobs[model.jobs.length - 1];
+            const last = model.jobs.findLast((j) => !j.event);
             return { text: last ? L.posAfter(whereOf(last, L)) : L.posStarting };
           }
           if (model.blocked) return { text: L.posBlocked(whereOf(model.blocked, L)), alert: true };
@@ -5004,7 +5031,9 @@ ol.cospan-md-list {
             const { state, t } = this.board;
 
             const tr = t();
-            const sig = JSON.stringify([job.readonly, job.worktree_name, state.lang]);
+            const origin = job.origin_flow_id;
+            const linked = origin && this.board.actions.topItem(origin)?.target === 'flow';
+            const sig = JSON.stringify([job.readonly, job.worktree_name, state.lang, origin, linked]);
             if (detailRec.chipsSig === sig) return;
             detailRec.chipsSig = sig;
             detailRec.chips.textContent = '';
@@ -5015,6 +5044,16 @@ ol.cospan-md-list {
               wt.title = job.workspace_root || job.worktree_name;
               wt.append(svgNode(VEC.branch), el('span', '', job.worktree_name));
               detailRec.chips.appendChild(wt);
+            }
+            if (origin) {
+              const label = `${this.board.L().origin} · ${origin}`;
+              const chip = el(linked ? 'button' : 'span', 'cospan-meta-chip is-session', label);
+              chip.title = label;
+              if (linked) {
+                chip.type = 'button';
+                chip.addEventListener('click', () => this.board.page.openPage(origin));
+              }
+              detailRec.chips.appendChild(chip);
             }
             detailRec.chips.hidden = detailRec.chips.children.length === 0;
           }
@@ -5338,6 +5377,8 @@ ol.cospan-md-list {
               } else if (statusKey(job.status) === 'attention') {
                 snippet = tr.attentionSnippet;
                 alert = true;
+              } else if (job.origin_flow_id) {
+                snippet = `${L().origin} · ${job.origin_flow_id}`;
               }
             }
             const showDur = done && !snippet && Number(job.elapsed_ms) > 0;
@@ -5573,6 +5614,7 @@ ol.cospan-md-list {
           }
 
           rowKeyFor(model, job) {
+            if (job.traceOnly) return null;
             for (const tier of model.tiers) {
               for (const st of tier.stages) {
                 const row = st.rows.find((r) => r.attempts.some((a) => a.id === job.id));
@@ -5644,6 +5686,36 @@ ol.cospan-md-list {
             const lx = L();
             const flowId = model.flow.id;
             const j = row.job;
+            if (j.traceOnly) {
+              return hv(
+                'div',
+                { key: j.id, class: 'fp-job' },
+                hv(
+                  'div',
+                  { class: 'fp-row is-ghost', attrs: { title: j.summary } },
+                  hv('span', { class: 'px-slot', attrs: { 'aria-hidden': 'true' } }),
+                  hv(
+                    'span',
+                    { class: 'fp-line1' },
+                    hv('span', { class: 'fp-label' }, FV.jobLabel(j, lx))
+                  ),
+                  j.event
+                    ? null
+                    : hv(
+                        'span',
+                        { class: 'fp-side' },
+                        j.verdict
+                          ? hv(
+                              'span',
+                              { class: 'fp-verdict', data: { v: j.verdict } },
+                              lx.verdict[j.verdict] || j.verdict
+                            )
+                          : this.noteV(lx.state[j.status]),
+                        this.statusV(this.rowStatus(j))
+                      )
+                )
+              );
+            }
             const open = this.board.page.expSet(flowId).has(row.key);
             const shown =
               row.attempts.find((x) => x.id === state.attemptSel.get(`${flowId}|${row.key}`)) || j;
@@ -5748,7 +5820,8 @@ ol.cospan-md-list {
 
             const lx = L();
             const roster = st.roster || [];
-            const leadRow = st.rows.find((r) => r.job.role === 'lead');
+            const leadRow = st.rows.findLast((r) => r.job.role === 'lead');
+            const eventRows = st.rows.filter((r) => r.job.event).map((r) => this.jobRowV(model, r));
             const order = (r) => {
               const i = roster.findIndex((w) => w.name === r.job.role);
               return i < 0 ? roster.length : i;
@@ -5774,6 +5847,7 @@ ol.cospan-md-list {
             });
             const workers = [...activeWorkers, ...ghosts];
             return [
+              ...eventRows,
               leadRow ? this.jobRowV(model, leadRow) : this.ghostRowV(st.lead, lx.lead),
               workers.length ? this.parV('workers', workers) : null,
             ];
@@ -5783,8 +5857,9 @@ ol.cospan-md-list {
             const { L } = this.board;
 
             const lx = L();
-            const analystRows = st.rows.filter((r) => r.job.role !== 'synthesizer');
-            const synthRow = st.rows.find((r) => r.job.role === 'synthesizer');
+            const analystRows = st.rows.filter((r) => !r.job.event && r.job.role !== 'synthesizer');
+            const eventRows = st.rows.filter((r) => r.job.event).map((r) => this.jobRowV(model, r));
+            const synthRow = st.rows.findLast((r) => r.job.role === 'synthesizer');
             const planned = st.analysts || [];
             const analysts = analystRows.map((r, i) =>
               this.jobRowV(model, r, { label: lx.analystN(i + 1) })
@@ -5793,6 +5868,7 @@ ol.cospan-md-list {
               analysts.push(this.ghostRowV(planned[i], lx.analystN(i + 1)));
             }
             return [
+              ...eventRows,
               analysts.length ? this.parV('analysts', analysts) : null,
               synthRow ? this.jobRowV(model, synthRow) : this.ghostRowV(st.synthesizer, lx.synthesizer),
             ];
@@ -5805,7 +5881,7 @@ ol.cospan-md-list {
             const { L } = this.board;
 
             const lx = L();
-            const last = st.rows.length ? st.rows[st.rows.length - 1].job : null;
+            const last = st.rows.findLast((r) => !r.job.event)?.job || null;
             const r = last && FV.roundOf(last.stage);
             if (!r || model.flow.status !== 'running') return null;
             const lastOf = (kind) =>
@@ -7202,6 +7278,14 @@ ol.cospan-md-list {
               wanted.add(state.view);
               for (const id of state.pageDetailIds) wanted.add(id);
             }
+            for (const [id, prev] of prevStatuses) {
+              if (wanted.has(id) || !state.details.has(id)) continue;
+              const job = this.board.actions.findJob(id);
+              if (job && prev?.started_at !== job.started_at) {
+                state.details.delete(id);
+                this.board.cards.renderCardById(id);
+              }
+            }
             for (const id of wanted) {
               const job = this.board.actions.findJob(id);
               if (!job || job.placeholder) {
@@ -7212,7 +7296,8 @@ ol.cospan-md-list {
               if (
                 !state.details.has(id) ||
                 job.status === 'running' ||
-                prev !== job.status ||
+                prev?.status !== job.status ||
+                prev?.started_at !== job.started_at ||
                 state.detailQueued.has(id)
               ) {
                 state.detailQueued.delete(id);
@@ -7427,7 +7512,7 @@ ol.cospan-md-list {
             state.pollTimer = null;
             state.inFlight = true;
             let version = this.board.generation;
-            const prevStatuses = new Map(state.jobs.map((j) => [j.id, j.status]));
+            const prevStatuses = new Map(state.jobs.map((j) => [j.id, j]));
             let stage = 'repos';
             try {
               const index = await adapter.fetchRepos();

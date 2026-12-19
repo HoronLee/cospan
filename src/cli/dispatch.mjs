@@ -425,6 +425,7 @@ export async function cmdContinue(opts) {
     timeout,
     conversationId: prev.conversation_id,
     continuedFrom: prev.id,
+    originFlowId: prev.flow_id || prev.origin_flow_id,
     cwd: targetCwd,
   });
 
@@ -438,6 +439,7 @@ export async function cmdContinue(opts) {
       JSON.stringify({
         job_id: record.id,
         continued_from: prev.id,
+        ...(record.origin_flow_id ? { origin_flow_id: record.origin_flow_id } : {}),
         conversation_id: record.conversation_id,
         target: record.target,
         status: record.status,
@@ -467,7 +469,8 @@ export async function cmdRestart(opts) {
     const flowTarget = /\s/u.test(rawTarget) ? JSON.stringify(rawTarget) : rawTarget;
     die(
       `cannot \`restart\` flow job ${prev.id}; ` +
-        `rerun with \`cospan flow ${flowTarget} --prompt "..."\``
+        `resume with \`cospan flow continue ${prev.id}\` or start a new run with ` +
+        `\`cospan flow ${flowTarget} --prompt "..."\``
     );
   }
   if (liveJobStatus(prev) === 'running') {
