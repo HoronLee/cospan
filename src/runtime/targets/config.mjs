@@ -20,7 +20,8 @@ export const TARGET_EFFORTS = {
     qualifier: '`xhigh` on `neon`, `hydrogen`',
   },
   codex: {
-    values: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+    values: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'],
+    qualifier: '`persistent` on `astra`',
   },
   claude: {
     values: ['low', 'medium', 'high', 'xhigh', 'max'],

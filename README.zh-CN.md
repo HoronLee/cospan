@@ -222,13 +222,13 @@ export default async ({ prompt: taskPrompt }) => {
 
 ## 支持的工具与模型
 
-| 客户端                       | 模型家族                 | 调用前缀    | 内置模型简写                                                   | 思考深度（Effort）                                                  |
-| ---------------------------- | ------------------------ | ----------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Antigravity** (`agy`)      | Google · Gemini & Claude | `/cospan-*` | `neon`, `carbon`, `hydrogen`, `opus`, `sonnet`                 | `low`, `medium`, `high`, `xhigh`（`neon` / `hydrogen`）             |
-| **Codex** (`codex`)          | OpenAI · GPT             | `$cospan:*` | `sol`, `terra`, `astra`, `luna`                                | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra` |
-| **Claude Code** (`claude`)   | Anthropic · Claude       | `/cospan:*` | `sonnet`, `opus`, `haiku`, `fable`                             | `low`, `medium`, `high`, `xhigh`, `max`                             |
-| **DeepSeek Harness** (`dsh`) | DeepSeek 及自定义提供商  | `/cospan-*` | `v4.1-flash` / `flash`, `v4-pro` / `pro`, `<provider>/<model>` | `off`, `low`, `high`, `max`                                         |
-| **Grok Build** (`grok`)      | xAI · Grok               | `/cospan:*` | `build`, `fast`                                                | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`          |
+| 客户端                       | 模型家族                 | 调用前缀    | 内置模型简写                                                   | 思考深度（Effort）                                                                           |
+| ---------------------------- | ------------------------ | ----------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Antigravity** (`agy`)      | Google · Gemini & Claude | `/cospan-*` | `neon`, `carbon`, `hydrogen`, `opus`, `sonnet`                 | `low`, `medium`, `high`, `xhigh`（`neon` / `hydrogen`）                                      |
+| **Codex** (`codex`)          | OpenAI · GPT             | `$cospan:*` | `sol`, `terra`, `astra`, `luna`                                | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra`, `persistent`（`astra`） |
+| **Claude Code** (`claude`)   | Anthropic · Claude       | `/cospan:*` | `sonnet`, `opus`, `haiku`, `fable`                             | `low`, `medium`, `high`, `xhigh`, `max`                                                      |
+| **DeepSeek Harness** (`dsh`) | DeepSeek 及自定义提供商  | `/cospan-*` | `v4.1-flash` / `flash`, `v4-pro` / `pro`, `<provider>/<model>` | `off`, `low`, `high`, `max`                                                                  |
+| **Grok Build** (`grok`)      | xAI · Grok               | `/cospan:*` | `build`, `fast`                                                | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`                                   |
 
 _后续还会陆续接入更多工具——Cospan 的驱动层设计得比较轻量，接入新的编程 Agent CLI 很方便。_
 

@@ -197,12 +197,16 @@ test('agy invocation flags: unrestricted default vs restricted sandbox', () => {
   assert.ok(restricted.args.includes('--sandbox'));
 });
 
-test('codex sol forwards native max and ultra reasoning efforts without warnings', (t) => {
+test('codex forwards native max, ultra, and persistent reasoning efforts without warnings', (t) => {
   const config = { defaults: {}, mappings: {} };
   const stderr = t.mock.method(process.stderr, 'write', () => true);
-  for (const effort of ['max', 'ultra']) {
-    const resolved = resolveCodexModelAndEffort({ model: 'sol', effort, config });
-    assert.deepEqual(resolved, { model: 'gpt-6.2-sol', effort });
+  for (const [model, effort, expectedModel] of [
+    ['sol', 'max', 'gpt-6.2-sol'],
+    ['sol', 'ultra', 'gpt-6.2-sol'],
+    ['astra', 'persistent', 'gpt-6.3-astra'],
+  ]) {
+    const resolved = resolveCodexModelAndEffort({ model, effort, config });
+    assert.deepEqual(resolved, { model: expectedModel, effort });
     const { args } = codexDriver.buildInvocation({
       kind: 'send',
       prompt: 'hi',
@@ -211,15 +215,26 @@ test('codex sol forwards native max and ultra reasoning efforts without warnings
     });
     assert.deepEqual(args.slice(-5, -1), [
       '-m',
-      'gpt-6.2-sol',
+      expectedModel,
       '-c',
       `model_reasoning_effort="${effort}"`,
     ]);
   }
+  const { args } = codexDriver.buildInvocation({
+    kind: 'send',
+    prompt: 'follow up',
+    workspace: '/repo',
+    model: 'gpt-6.3-astra',
+    effort: 'persistent',
+    conversationId: 'thr-42',
+  });
+  assert.deepEqual(args.slice(0, 2), ['exec', 'resume']);
+  assert.deepEqual(args.slice(-4), ['-c', 'model_reasoning_effort="persistent"', 'thr-42', '-']);
   assert.equal(stderr.mock.callCount(), 0);
   assert.throws(() => resolveCodexModelAndEffort({ model: 'sol', effort: 'bogus', config }), {
     message:
-      'invalid --effort "bogus" for codex (expected none|minimal|low|medium|high|xhigh|max|ultra)',
+      'invalid --effort "bogus" for codex ' +
+      '(expected none|minimal|low|medium|high|xhigh|max|ultra|persistent)',
   });
 });
 
