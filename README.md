@@ -84,7 +84,11 @@ Restart Claude Code, Codex, or Grok Build afterwards so the plugin loads.
 
 **Oh My Pi (`omp` 19.4.9+)**
 
-Run `omp plugin install cospan` (or `omp plugin link "$PWD"` from a checkout) and start a new session. omp discovers the extension, seven bundled Skills and `.mcp.json` together. Open `/subagents` to follow jobs launched by Skills, MCP or the CLI in this session. Try `/cospan agy --restricted --readonly Summarize the project` or `/cospan attach <job-id>`.
+```bash
+omp plugin install cospan
+```
+
+Start a new session to load the extension, Skills and MCP server automatically. Use `/subagents` to track Cospan jobs.
 
 </details>
 

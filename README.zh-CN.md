@@ -83,7 +83,11 @@ grok plugin install cospan@cospan --trust
 
 **Oh My Pi（`omp` 19.4.9+）**
 
-运行 `omp plugin install cospan`（本地源码目录用 `omp plugin link "$PWD"`），然后新开会话。omp 会自动加载扩展、7 个内置 Skills 和 `.mcp.json`，无需单独安装。用 `/subagents` 查看当前会话中通过 Skill、MCP 或 CLI 派发的任务。也可直接输入 `/cospan agy --restricted --readonly 概括项目结构` 或 `/cospan attach <任务 ID>`。
+```bash
+omp plugin install cospan
+```
+
+新开会话后，omp 会自动加载扩展、Skills 和 MCP 服务。用 `/subagents` 查看 Cospan 任务进度。
 
 </details>
 
